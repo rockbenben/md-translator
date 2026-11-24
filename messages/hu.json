@@ -15,7 +15,7 @@
     "presetEmptyHint": "Még nincsenek szójegyzékek — kattints a + gombra az újszerű létrehozásához",
     "presetNew": "Új szójegyzék",
     "presetRename": "Átnevezés",
-    "presetDelete": "Törlés",
+    "presetDelete": "Szójegyzék törlése",
     "presetDeleteConfirm": "Törlöd ezt a szójegyzéket?",
     "presetNamePlaceholder": "Szójegyzék neve (pl. egy műsor)",
     "edit": "Kifejezések szerkesztése",
@@ -50,14 +50,27 @@
     "ignoredSourceLangCodes": "A forrásnyelvénnyel azonos célnyelvi kódok mellőzve: {codes}",
     "partialExportFailed": "Nem sikerült exportálni néhány nyelvet: {items}",
     "userGuide": "Felhasználói útmutató",
-    "apiKeyPrivacy": "Csak ebben a böngészőben tárolódik — soha nem szinkronizálódik szerverre.",
+    "apiKeyPrivacy": "A kulcs ebben a böngészőben tárolódik, és a kiválasztott szolgáltatáshoz kerül. Proxy használatakor a kulcs és a szöveg a proxyhoz is eljut.",
     "dragAndDropText": "Kattints vagy húzd ide a fájlt a feltöltéshez",
+    "dropFilesHere": "Húzd ide a fájlokat",
+    "uploadFile": "Feltöltés",
     "supportedFormats": "Támogatott formátumok:",
+    "unsupportedFileFormat": "Nem támogatott fájlformátum: {files} (támogatott: {formats})",
     "configuration": "Konfiguráció",
     "operation": "Művelet",
     "optional": "Opcionális",
     "pleaseWait": "Kérjük, várj...",
-    "pasteUploadContent": "Vagy írd/illaszd be a szöveget ide",
+    "batchProcessing": "Feldolgozás {current}/{total}: {fileName}",
+    "batchResult": "A kötegelt feldolgozás befejeződött. {exported}/{total} fájl készült el.",
+    "browserDownloadRequested": "Letöltésre átadva a böngészőnek: {fileName}",
+    "emptyResult": "A feldolgozás befejeződött. Az eredmény üres.",
+    "loadExample": "Példa betöltése",
+    "fileEncoding": "Fájlkódolás",
+    "resetDefaults": "Alapértelmezések visszaállítása",
+    "selectPreset": "Előbeállítás kiválasztása",
+    "lineCount": "{count} sor",
+    "apiKey": "API-kulcs",
+    "pasteUploadContent": "Írj vagy illessz be szöveget, vagy húzz ide fájlokat",
     "example": "Példa",
     "sourceLanguage": "Forrásnyelv",
     "targetLanguage": "Célnyelv",
@@ -117,7 +130,7 @@
     "sameLanguageTarget": "A forrás- és célnyelv megegyezik; a célnyelv automatikusan módosítva erre:",
     "sameLanguageSource": "A forrás- és célnyelv megegyezik; a forrásnyelv automatikusan módosítva erre:",
     "enterApiKey": "Add meg az API-kulcsot, vagy válts ingyenes API-ra.",
-    "enterApiUrl": "Kérjük, add meg az API URL-t a 'További szolgáltatói beállítások' menüpontban.",
+    "enterApiUrl": "Kérjük, add meg az API URL-t a 'Fordítási szolgáltatás beállításai' menüpontban.",
     "serviceUnavailable": "A(z) {service} átmenetileg nem érhető el — ellenőrizd a hálózatot és a szolgáltatás címét, próbáld meg később, vagy válts másik fordítási szolgáltatásra.",
     "serviceUnavailableSwitched": "A(z) {service} átmenetileg nem érhető el — automatikusan átváltva erre: {fallback}. Ellenőrizd, és szükség esetén válts vissza a beállításokban.",
     "noFileUploaded": "Kérjük, először tölts fel egy feldolgozandó fájlt.",
@@ -125,7 +138,6 @@
     "noSourceText": "Kérjük, írd be vagy illaszd be a szöveget.",
     "textExtracted": "Szöveg kinyerve, ",
     "sourceArea": "Bemeneti terület",
-    "resultArea": "Eredmény területe",
     "translationMode": "Fordítási mód",
     "textProcessed": "A feldolgozás kész",
     "updateCount": "Frissített bejegyzések",
@@ -141,6 +153,9 @@
     "replaceText": "Szöveg cseréje",
     "generateJson": "JSON generálása",
     "exportSettingTooltip": "Konfiguráció exportálása fájlba",
+    "exportSettingsShare": "Megosztható beállítások exportálása",
+    "exportSettingsBackup": "Mentés a hozzáférési adatokkal",
+    "exportSettingsBackupWarning": "Ez a fájl egyszerű szövegként tartalmazza az API-kulcsokat és a kapcsolati beállításokat. Tárolja bizalmasan.",
     "importSettingTooltip": "Konfiguráció importálása fájlba",
     "exportSettingSuccess": "Beállítások exportálva",
     "exportSettingError": "Az exportálás sikertelen, kérjük próbáld újra",
@@ -191,7 +206,7 @@
     "apiStatusFailed": "A csatlakozás sikertelen",
     "apiStatusTimeout": "A kapcsolat ideiglenesen túllépte az időkeretet",
     "testConnection": "Kapcsolat tesztelése",
-    "moreProviderSettings": "További szolgáltatói beállítások",
+    "translationServiceSettings": "Fordítási szolgáltatás beállításai",
     "networkUnavailable": "A fordítási szolgáltatás átmenetileg nem érhető el — hálózati hiba lehet, vagy a szolgáltatás akadozik. Próbáld meg később, vagy válts másik fordítási szolgáltatásra.",
     "translationTimeout": "A fordítási kérés túllépte az időkorlátot — lassú hálózat okozhatja, vagy a szolgáltatás túl sokáig válaszol. Próbáld meg később, vagy válts másik fordítási szolgáltatásra.",
     "translationTimeoutLocal": "A helyi modell fordítása ideiglenesen túllépte az időkorlátot. Gyakoribb okok: a párhuzamosság meghaladja a helyi szerver párhuzamos szálainak számát, így a kérések sorba állnak és időtúllépésbe ütköznek; vagy a modell ismétlődési hurokban ragadt (általában rossz forrásnyelv miatt). Csökkentsd ennek a szolgáltatásnak a \"Hívási paraméterek → Párhuzamos sorok\" értékét, vagy növeld a \"Speciális beállítások → Időtúllépés\" értéket, és győződj meg arról, hogy a kiválasztott forrásnyelv megegyezik a tényleges szöveggel.",
@@ -221,14 +236,12 @@
     "errorHint429": "Túllépted a kérés-sebességhatárt, kérjük próbáld újra később",
     "errorHint456": "A fordítási kvóta elfogyott erre a számlázási időszakra",
     "errorHint5xx": "Szerverhiba, kérjük próbáld újra később",
-    "errorHintRelay": "Hálózati hiba (valószínűleg CORS) — engedélyezd az \"API-továbbítást (relay)\" a \"További szolgáltatói beállítások\" alatt",
-    "errorHintRelay403": "Az API 403-as tiltott hibát adott vissza — engedélyezd az \"API-továbbítást (relay)\" a \"További szolgáltatói beállítások\" alatt",
+    "errorHintRelay": "Hálózati hiba (valószínűleg CORS) — engedélyezd az \"API-továbbítást (relay)\" a \"Fordítási szolgáltatás beállításai\" alatt",
+    "errorHintRelay403": "Az API 403-as tiltott hibát adott vissza — engedélyezd az \"API-továbbítást (relay)\" a \"Fordítási szolgáltatás beállításai\" alatt",
     "errorHintCors": "Nem érhető el ez a végpont — ellenőrizd a címet, és győződj meg arról, hogy a szolgáltatás engedélyezi a cross-origin (CORS) kéréseket. A saját üzemeltetésű átjáróknak és a helyi modelleknek ezt saját maguknak kell engedélyezniük, vagy használnod kell a saját API-továbbítódat",
     "errorHintGeminiKey": "A Gemini nem érhető el: először ellenőrizd a hálózatot (egyes hálózatok nem érik el közvetlenül a Google szolgáltatásait). Ha a hálózat rendben van, a Google 2026. június 19. óta elutasítja a korlátozás nélküli API-kulcsokat — generálj újra kulcsot az AI Studio-ban (alapértelmezetten korlátozott), vagy adj hozzá Gemini API korlátozást a régi kulcshoz a Google Cloud Console-ban",
     "rateLimitCooldown": "Sebességhatár elérve — rövid szünet, automatikus újrapróbálkozás következik",
     "faqHeading": "Gyakori kérdések",
-    "homeIndexEyebrow": "Mutató",
-    "homeCategoryEyebrow": "{n} kategória",
     "openNavigation": "Navigáció megnyitása",
     "goHome": "Ugrás a kezdőlapra",
     "primaryNav": "Fő navigáció",
@@ -240,7 +253,24 @@
     "selectLanguage": "Nyelv kiválasztása",
     "noMatchFound": "Nincs találat",
     "backToTop": "Vissza a tetejére",
-    "exportOptions": "Exportálási beállítások"
+    "exportOptions": "Exportálási beállítások",
+    "searchToolsPlaceholder": "Eszközök vagy formátumok keresése (SRT, Markdown, JSON)...",
+    "quickJump": "Gyorsugrás",
+    "recentTools": "Nemrég használt",
+    "pinnedTools": "Kitűzve",
+    "pinTool": "Eszköz kitűzése",
+    "unpinTool": "Kitűzés feloldása",
+    "featuredTranslation": "AI-fordítás",
+    "trustOpenSource": "Ingyenes és nyílt forráskódú",
+    "trustLocalFirst": "Helyi böngészős feldolgozás",
+    "trustMultiEngine": "30+ AI motor",
+    "footerTagline": "Ingyenes és nyílt forráskódú · A feldolgozás helyben, a böngészőben történik",
+    "commandPaletteHint": "↑↓ Léptetés · Enter Megnyitás · Esc Bezárás",
+    "progressProbing": "Kapcsolat ellenőrzése…",
+    "progressRateLimited": "Korlát elérve, szünet…",
+    "resumeTranslation": "Fordítás folytatása",
+    "retranslate": "Újrafordítás",
+    "batchFilesExported": "{count} fájl exportálva"
   },
   "MDTranslator": {
     "clientDescription": "Tölts fel Markdown fájlokat vagy illessz be szöveget. A formázást, a kódot és a képleteket intelligensen megőrzi, egy kattintással több nyelvre fordítható.",
@@ -267,7 +297,6 @@
     "resetCache": "Gyorsítótár törlése",
     "resetCacheSuccess": "A fordítási gyorsítótár törölve",
     "resetCacheFail": "A fordítási gyorsítótár törlése sikertelen",
-    "resetConfig": "Alapértelmezések visszaállítása",
     "testConfig": "API tesztelése",
     "testConfigTooltip": "Az aktuális API-konfiguráció ellenőrzése",
     "testConfigSuccess": "Az API-konfiguráció érvényes",
@@ -303,7 +332,7 @@
     "delayTime": "Késleltetési idő",
     "delayTimeExtra": "Várakozási idő az egymást követő kérések között. Növeld meg, ha folyamatosan aránykorlátokba ütközöl",
     "useRelay": "API-továbbítás (API relay)",
-    "useRelayTooltip": "Engedélyezd az API-továbbítást, ha CORS- vagy 403-as hibákat tapasztalsz. A kérések ekkor a továbbítón keresztül haladnak a szolgáltató felé — anélkül továbbít, hogy bármit tárolna.",
+    "useRelayTooltip": "Bekapcsolva a fordítási kérés a szolgáltató előtt a proxyn halad át.",
     "useRelayCustomUrl": "Egyéni végpont használatban: a beépített nyilvános továbbító csak az általa deklarált végpontokat továbbítja, így ez a cím sosem kerül oda — a kérések közvetlenül mennek. Egyéni végpont továbbításához kapcsold be, és add meg lent a saját továbbító címedet.",
     "useRelayLocalOnly": "Helyi vagy privát hálózati cím: csak ez a gép éri el, a továbbító nem jut el — a kapcsoló ennél a végpontnál nincs hatása.",
     "relayBase": "Továbbító címe (Relay address)",
@@ -312,7 +341,6 @@
     "reasoningEffort": "Következtetési erőfeszítés",
     "reasoningEffortExtra": "A Ki (Off) letiltja a gondolkodást (alapértelmezett); az engedélyezés általában pontosabb, de lassabb és több tokent használ. Az egyéni modellek az Auto opciót is kínálják = követik a modell beépített alapértelmezését (csak akkor használd, ha a Ki API-hibát vált ki).",
     "reasoningEffortNoOff": "Ez a szolgáltató nem támogatja a következtetés kikapcsolását — a Min elküldi a legalacsonyabb szintet, ami még mindig gondolkodik és számlázódik. A magasabb szintek általában pontosabbak, de lassabbak és költségesebbek. Az egyéni modellek Auto opciót is kínálnak = követik a modell saját alapértelmezését.",
-    "presetSelect": "Előbeállítás kiválasztása",
     "presetSave": "Mentés új előbeállításként",
     "presetDelete": "Jelenlegi előbeállítás törlése",
     "presetNamePlaceholder": "Előbeállítás neve (pl. feliratok / műszaki dokumentumok)",
@@ -335,9 +363,12 @@
     "globalPrompts": "LLM utasítások (globális)",
     "globalPromptsExtra": "Minden LLM szolgáltatás osztozik ezeken az utasításokon; a szolgáltatások váltása nem állítja vissza őket",
     "credentialsGroup": "Hitelesítő adatok",
-    "modelGroup": "Modell",
     "callParamsGroup": "Hívási paraméterek",
-    "temperature": "Hőmérséklet"
+    "temperature": "Hőmérséklet",
+    "serviceConfigTab": "Szolgáltatás",
+    "searchProviders": "Keresés...",
+    "filterAll": "Mind",
+    "noMatchingProviders": "Nincs találat"
   },
   "tools": {
     "subtitleTranslator": {
@@ -355,28 +386,16 @@
       "metaDescription": "Markdown fordító: megőrzi a kódot, a LaTeX-et, a hivatkozásokat és a Front Mattert. 30+ AI motor: DeepSeek, Claude, GPT. Hugo, Jekyll, Docusaurus.",
       "faq": [
         {
-          "q": "Melyik ingyenes Markdown-fordító eszköz a legjobb?",
-          "a": "Az MDTranslator ingyenes, nyílt forráskódú, böngészőben futó Markdown fordító: a forrás soha nem hagyja el a gépedet, az API-kulcs a localStorage-ban marad. Támogatja a Google ingyenes fordítását, valamint a DeepSeek, Claude, GPT, Gemini és DeepL motorokat — összesen 30+ motort, 130+ célnyelven. Automatikusan kihagyja a kódblokkokat, a LaTeX képleteket, a hivatkozás-URL-eket és a Front Mattert, így kézi formázásjavítás nélkül publikálhatsz Hugo, Jekyll, Hexo, VitePress vagy Docusaurus alá."
-        },
-        {
           "q": "Hogyan őrzöm meg a kódblokkokat és a képleteket Markdown fordításakor?",
-          "a": "Az eszköz helyőrző-védelmi stratégiát használ: a kódkerítések (```fenced code```), a soron belüli kód (`code`), a LaTeX képletek ($...$, $$...$$), a hivatkozás-URL-ek, a képútvonalak és a HTML/JSX címkék `<<<MULTILINE_CODE_x>>>`, `<<<HTML_x>>>` stb. helyőrzőkké alakulnak, mielőtt a fordítóhoz kerülnek, majd változatlanul visszaállnak. A Front Matter alapértelmezésben kimarad; a „Frontmatter fordítása” kapcsolóval vehető bele. Külön kapcsolók szabályozzák a kódblokkokat, a LaTeX-et és a hivatkozások szövegét. A műszaki dokumentáció formázásilag hibátlanul jön ki, kézi javítás nélkül."
-        },
-        {
-          "q": "Gépi fordítást vagy AI/LLM-et használjak műszaki dokumentációhoz? Melyik a jobb?",
-          "a": "Műszaki tartalomhoz erősen ajánlott az AI/LLM; a gépi fordítás csak gyors előnézethez jó. Az AI/LLM modellek kontextusban ismerik fel a könyvtárneveket, függvényneveket és változókat, és nem fordítják félre őket — a Claude Sonnet vezet az API-dokumentációk terminológiai pontosságában, a DeepSeek kiváló ár-érték arányt ad (a kínai műszaki blogok de facto szabványa), a Gemini könyv hosszúságú dokumentációhoz illik (1M tokenes kontextus). A gépi fordítás (Google ingyenes, DeepL) csak gyors előnézethez alkalmas — a hosszú Markdown dokumentumok csonkolódnak, a szakkifejezések pedig hétköznapi szavakká csúsznak. A motorkonfiguráció közös a [Feliratfordítóval](../subtitle-translator) és a [JSON-fordítóval](../json-translate)."
-        },
-        {
-          "q": "Hogyan fordítsak le egy GitHub README-t vagy egy teljes VitePress / Docusaurus dokumentációs oldalt?",
-          "a": "Töltsd fel kötegelten a docs/ könyvtárat. A title és description típusú Front Matter mezők a „Frontmatter fordítása” bekapcsolásával fordíthatók; a slug és permalink mezők megmaradnak. A kódblokkok, a parancssori példák és az API-végpontok automatikusan kimaradnak — csak a megjegyzések és a szöveges rész fordul. A lefordított fájlokat tedd vissza az eredeti könyvtárba, és a keretrendszered az i18n.locales konfigurációja alapján felismeri őket. A VitePress zh/, en/ almappákat használ; a Docusaurus az i18n/{locale}/ szerkezetet."
-        },
-        {
-          "q": "Támogatja a GFM, MDX vagy Astro Markdown nyelvjárásokat?",
-          "a": "Teljes mértékben támogatja a szabványos CommonMarkot és a GFM-et (GitHub Flavored Markdown), beleértve a táblázatokat, a feladatlistákat, az áthúzást és a kódkerítéseket. MDX (JSX komponensekkel kevert Markdown) és Astro komponensek esetén a komponenscímkék átlátszatlan blokként vannak kezelve; az olyan egyszerű szöveges attribútumok, mint a <Alert>ez fordításra kerül</Alert>, fordítódnak, a kifejezés-attribútumok (title={var}) viszont változatlanok maradnak, hogy ne törjön el a kód. Ha egy összetett MDX-nél teljesen ki akarod hagyni a Markdown-elemzést, kapcsold be a „Formázás figyelmen kívül hagyása” opciót, és minden egyszerű szövegként fordul."
+          "a": "Az eszköz helyőrző-védelmi stratégiát használ: a kódkerítések (```fenced code```), a soron belüli kód (`code`), a LaTeX képletek ($...$, $$...$$), a hivatkozás-URL-ek, a képútvonalak és a HTML/JSX címkék `<<<MULTILINE_CODE_x>>>`, `<<<HTML_x>>>` stb. helyőrzőkké alakulnak, mielőtt a fordítóhoz kerülnek, majd változatlanul visszaállnak. A Front Matter alapértelmezésben kimarad; a „Frontmatter fordítása” kapcsolóval vehető bele. Külön kapcsolók szabályozzák a kódblokkokat, a LaTeX-et és a hivatkozások szövegét."
         },
         {
           "q": "Milyen eszközzel lehet műszaki blogbejegyzéseket kötegelten fordítani?",
-          "a": "Az MDTranslator több Markdown fájl kötegelt feltöltését és egy kattintásos fordítását támogatja. Megőrzi a Front Matter metaadatokat, így a lefordított bejegyzések közvetlenül telepíthetők Hugo, Jekyll, Hexo és más blogkeretrendszerek alá."
+          "a": "Több Markdown-fájlt is kijelölhetsz együttes fordításra. A YAML Front Matter alapértelmezés szerint változatlan marad. Ha bekapcsolod a fordítását, exportálás előtt ellenőrizd a kulcsokat és az értékeket."
+        },
+        {
+          "q": "Támogatja a GFM, MDX vagy Astro Markdown nyelvjárásokat?",
+          "a": "Teljes körű támogatás a szabványos CommonMark és GFM (GitHub Flavored Markdown) `.md` és `.markdown` fájlokhoz, beleértve a táblázatokat, feladatlistákat, áthúzást és elkerített kódblokkokat. A Markdownon belüli egyszerű HTML- és komponenscímkék (`<Alert>`, `</Alert>`, `<Alert title={var}>`) helyőrzőként védve maradnak, a címkék közötti szöveg pedig lefordításra kerül. Az `import`, `export` vagy kódblokkon kívüli beágyazott JS-kifejezéseket tartalmazó `.mdx` és Astro fájlok nem támogatottak — a kód is elküldésre kerülne fordításra, és a «Formázás figyelmen kívül hagyása» opció szintén egyszerű szövegként fordítja le a kódot."
         },
         {
           "q": "Mi a teendő, ha feliratokat vagy JSON konfigfájlokat kell fordítanom Markdown helyett?",
@@ -413,7 +432,7 @@
     },
     "dataBatch": {
       "title": "Kötegelt adatfeldolgozó",
-      "description": "Excel kötegelt adatfeldolgozás — duplikációk szűrése, oszlopok kinyerése, szöveg-összefűzés, egymás után láncolt egyéni szabályok"
+      "description": "Illeszd be a táblázat adatait, hogy az első két oszlop alapján eltávolítsd az ismétlődéseket és kinyerd a harmadik oszlopot. Ha a második oszlop értéke Approved, a harmadik is számít az ismétlődések keresésekor."
     },
     "textJoiner": {
       "title": "Szövegösszefűző",
@@ -483,7 +502,7 @@
     "title": "ToolsByAI | Ingyenes nyílt forráskódú AI fordító és adateszközök",
     "description": "ToolsByAI: 20 ingyenes nyílt forráskódú eszköz feliratok, Markdown, JSON i18n fordításhoz, valamint szöveg- és JSON-kötegelt feldolgozáshoz. 30+ AI motor.",
     "homeTitle": "ToolsByAI eszközkészlet",
-    "homeDescription": "20 eszköz fordításhoz, szöveghez, JSON-hoz és adatkonverzióhoz. Növeld a fejlesztők és alkotók hatékonyságát.",
+    "homeDescription": "Dolgozz fel szövegeket és fájlokat kötegelve, hogy kevesebb időt tölts soronkénti javítással és másolgatással.",
     "ogTitle": "ToolsByAI | Ingyenes nyílt forráskódú AI fordító és adateszközök",
     "ogDescription": "ToolsByAI: 20 ingyenes nyílt forráskódú eszköz feliratok, Markdown, JSON i18n fordításhoz, valamint szöveg- és JSON-kötegelt feldolgozáshoz. 30+ AI motor."
   },
@@ -648,7 +667,6 @@
   },
   "NotFound": {
     "title": "Az oldal nem található",
-    "description": "A felkeresett oldal nem létezik, vagy el lett mozdítva.",
-    "goHome": "Vissza a kezdőlapra"
+    "description": "A felkeresett oldal nem létezik, vagy el lett mozdítva."
   }
 }

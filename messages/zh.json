@@ -15,7 +15,7 @@
     "presetEmptyHint": "暂无术语表，点 + 新建",
     "presetNew": "新建术语表",
     "presetRename": "重命名",
-    "presetDelete": "删除",
+    "presetDelete": "删除术语表",
     "presetDeleteConfirm": "确定删除该术语表？",
     "presetNamePlaceholder": "术语表名称（如：剧名 / 项目名）",
     "edit": "编辑词条",
@@ -50,14 +50,27 @@
     "ignoredSourceLangCodes": "已忽略与源语言相同的目标语言代码：{codes}",
     "partialExportFailed": "部分语言导出失败：{items}",
     "userGuide": "使用说明",
-    "apiKeyPrivacy": "只保存在此浏览器，不会同步到服务器。",
-    "dragAndDropText": "点击或将文件拖拽至此上传",
+    "apiKeyPrivacy": "保存在此浏览器，随请求发送给所选服务。使用内置代理或自建中转时，中转方也会收到密钥和待翻译文本。",
+    "dragAndDropText": "点击选择或拖入文件",
+    "dropFilesHere": "将文件拖到此处",
+    "uploadFile": "上传文件",
     "supportedFormats": "支持的格式：",
+    "unsupportedFileFormat": "不支持的文件格式：{files}（支持的格式：{formats}）",
     "configuration": "配置选项",
     "operation": "操作",
     "optional": "可选",
     "pleaseWait": "请稍等…",
-    "pasteUploadContent": "或在此输入、粘贴文本",
+    "batchProcessing": "正在处理第 {current}/{total} 个：{fileName}",
+    "batchResult": "批量处理完成，已输出 {exported}/{total} 个文件。",
+    "browserDownloadRequested": "已交由浏览器下载：{fileName}",
+    "emptyResult": "处理完成，结果为空。",
+    "loadExample": "填入示例",
+    "fileEncoding": "文件编码",
+    "resetDefaults": "恢复默认",
+    "selectPreset": "选择预设",
+    "lineCount": "{count} 行",
+    "apiKey": "API 密钥",
+    "pasteUploadContent": "输入或粘贴文本，也可拖入文件",
     "example": "示例",
     "sourceLanguage": "源语言",
     "targetLanguage": "目标语言",
@@ -73,7 +86,7 @@
     "dismiss": "关闭",
     "translationAPI": "翻译 API",
     "enter": "请输入",
-    "getApiKey": "获取 API Key",
+    "getApiKey": "获取 API 密钥",
     "charLabel": "字符",
     "lineLabel": "行",
     "advancedSettings": "高级设置",
@@ -119,7 +132,7 @@
     "sameLanguageTarget": "源语言与目标语言相同，已自动调整目标语言为",
     "sameLanguageSource": "源语言与目标语言相同，已自动调整源语言为",
     "enterApiKey": "请输入 API 密钥或切换至免费 API。",
-    "enterApiUrl": "请在「更多 Provider 设置」中配置接口地址。",
+    "enterApiUrl": "请在「翻译服务设置」中配置接口地址。",
     "serviceUnavailable": "{service} 暂时连不上：请检查网络与服务地址是否可用，稍后再试，或换一个翻译服务。",
     "serviceUnavailableSwitched": "{service} 暂时连不上，已自动切换到 {fallback}。如需继续使用原服务，请检查后在设置中切回。",
     "noFileUploaded": "请先上传需要处理的文件。",
@@ -127,13 +140,15 @@
     "noSourceText": "请输入或粘贴文本内容。",
     "textExtracted": "已提取文本，",
     "sourceArea": "输入区",
-    "resultArea": "结果区",
     "translationMode": "翻译模式",
     "textProcessed": "处理完成",
     "updateCount": "已更新条目数",
     "startProcess": "开始处理",
-    "result": "处理结果",
+    "result": "结果",
     "exportSettingTooltip": "导出配置到文件",
+    "exportSettingsShare": "导出可分享的配置",
+    "exportSettingsBackup": "备份配置（含凭据）",
+    "exportSettingsBackupWarning": "此文件以明文包含 API 密钥和连接设置。请保存到私密位置。",
     "importSettingTooltip": "从文件导入配置",
     "exportSettingSuccess": "设置已导出",
     "exportSettingError": "导出失败，请重试",
@@ -184,7 +199,7 @@
     "apiStatusFailed": "连接失败",
     "apiStatusTimeout": "连接超时",
     "testConnection": "测试连接",
-    "moreProviderSettings": "更多 Provider 设置",
+    "translationServiceSettings": "翻译服务设置",
     "fileExported": "已导出文件：{fileName}",
     "exportFailed": "导出文件失败：{fileName}",
     "exportedToFolder": "已保存到 {dir}：{fileName}",
@@ -221,14 +236,12 @@
     "errorHint429": "请求过于频繁，请稍后重试",
     "errorHint456": "本期翻译配额已用尽",
     "errorHint5xx": "服务器错误，请稍后重试",
-    "errorHintRelay": "网络错误（可能是 CORS 限制），请在「更多 Provider 设置」中开启「中转 API」",
-    "errorHintRelay403": "接口返回 403 禁止访问，请在「更多 Provider 设置」中开启「中转 API」",
+    "errorHintRelay": "网络错误（可能是 CORS 限制），请在「翻译服务设置」中开启「中转 API」",
+    "errorHintRelay403": "接口返回 403 禁止访问，请在「翻译服务设置」中开启「中转 API」",
     "errorHintCors": "无法连接到该地址：请检查地址是否正确，并确认服务已允许跨域（CORS）。自建网关与本地模型需要自行开启，或改用你自己的中转 API",
-    "errorHintGeminiKey": "无法连接 Gemini：请先检查网络（部分网络环境无法直连 Google 服务）。若网络正常，则可能是 Google 自 2026-06-19 起拒绝「无限制 API Key」——请在 AI Studio 重新生成密钥（默认已限制），或在 Google Cloud 控制台为旧密钥添加 Gemini API 限制",
+    "errorHintGeminiKey": "无法连接 Gemini：请先检查网络（部分网络环境无法直连 Google 服务）。若网络正常，则可能是 Google 自 2026-06-19 起拒绝「无限制 API 密钥」——请在 AI Studio 重新生成密钥（默认已限制），或在 Google Cloud 控制台为旧密钥添加 Gemini API 限制",
     "rateLimitCooldown": "请求过于频繁，已自动暂停片刻后重试",
     "faqHeading": "常见问题",
-    "homeIndexEyebrow": "工具索引",
-    "homeCategoryEyebrow": "{n} 个分类",
     "openNavigation": "打开导航",
     "goHome": "返回首页",
     "primaryNav": "主导航",
@@ -240,7 +253,24 @@
     "selectLanguage": "选择语言",
     "noMatchFound": "无匹配结果",
     "backToTop": "回到顶部",
-    "exportOptions": "导出选项"
+    "exportOptions": "导出选项",
+    "searchToolsPlaceholder": "搜索工具或格式（如 SRT、Markdown、JSON）…",
+    "quickJump": "快速跳转",
+    "recentTools": "最近使用",
+    "pinnedTools": "已收藏",
+    "pinTool": "收藏工具",
+    "unpinTool": "取消收藏",
+    "featuredTranslation": "AI 翻译",
+    "trustOpenSource": "免费开源",
+    "trustLocalFirst": "纯本地处理",
+    "trustMultiEngine": "30+ AI 引擎",
+    "footerTagline": "免费开源 · 数据处理在本地浏览器完成",
+    "commandPaletteHint": "↑↓ 选择 · Enter 打开 · Esc 关闭",
+    "progressProbing": "连接检测中…",
+    "progressRateLimited": "限流冷却中…",
+    "resumeTranslation": "继续翻译",
+    "retranslate": "重新翻译",
+    "batchFilesExported": "已导出 {count} 个文件"
   },
   "MDTranslator": {
     "clientDescription": "上传 Markdown 文件或粘贴文本，智能保留格式、代码及公式，一键翻译为多种语言。",
@@ -267,7 +297,6 @@
     "resetCache": "清除缓存",
     "resetCacheSuccess": "翻译缓存已清除",
     "resetCacheFail": "清除翻译缓存失败",
-    "resetConfig": "恢复默认",
     "testConfig": "测试 API",
     "testConfigTooltip": "验证当前 API 配置是否可用",
     "testConfigSuccess": "API 配置正常",
@@ -303,7 +332,7 @@
     "delayTime": "延迟时间",
     "delayTimeExtra": "两次请求之间的等待时间。频繁被限流时调大它降速",
     "useRelay": "中转 API",
-    "useRelayTooltip": "如遇到 CORS 或 403 错误，请开启中转 API。开启后请求先经中转再到服务商 —— 它只转发不留存。",
+    "useRelayTooltip": "开启后，翻译请求会先发往中转，再由中转发送给服务商。",
     "useRelayCustomUrl": "已填自定义接口地址：公共中转只转发它已声明的地址，因此该地址不会发往公共中转，请求直连过去。若要经中转，请打开开关并在下方填写自建中转地址。",
     "useRelayLocalOnly": "本地或内网地址只有本机能访问，中转无法到达 —— 开关对当前地址无效，请求始终直连。",
     "relayBase": "中转地址",
@@ -312,7 +341,6 @@
     "reasoningEffort": "推理强度",
     "reasoningEffortExtra": "Off 关闭思考（默认）；开启后通常更准确，但更慢、更耗 token。自定义模型还有 Auto = 跟随模型自带默认，仅当 Off 导致接口报错时改用。",
     "reasoningEffortNoOff": "该服务不支持关闭思考——Min 发送它的最低档，仍会推理、仍会计费。调高通常更准确，但更慢、更耗 token。自定义模型还有 Auto = 跟随模型自带默认。",
-    "presetSelect": "选择预设",
     "presetSave": "另存为新预设",
     "presetDelete": "删除当前预设",
     "presetNamePlaceholder": "预设名称（如：影视字幕 / 技术文档）",
@@ -331,13 +359,16 @@
     "selectService": "选择翻译服务",
     "configuredServices": "已配置",
     "showCodingPlans": "显示订阅套餐节点",
-    "showCodingPlansHelp": "这些是订阅套餐专属端点（火山方舟 Coding Plan、阿里百炼 Token Plan）。官方文档指明：仅限在 AI 编程工具中交互式使用，在允许范围之外使用对应的 Base URL 和 API Key 可能被识别为滥用，导致订阅停用，或账号 / API Key 被封禁。请确认了解风险后再开启。",
+    "showCodingPlansHelp": "这些是订阅套餐专属端点（火山方舟 Coding Plan、阿里百炼 Token Plan）。官方文档指明：仅限在 AI 编程工具中交互式使用，在允许范围之外使用对应的 Base URL 和 API 密钥可能被识别为滥用，导致订阅停用，或账号 / API 密钥被封禁。请确认了解风险后再开启。",
     "globalPrompts": "LLM 提示词（全局）",
     "globalPromptsExtra": "所有 LLM 服务共用这组提示词，切换服务不会重置",
     "credentialsGroup": "凭证",
-    "modelGroup": "模型",
     "callParamsGroup": "调用参数",
-    "temperature": "采样温度"
+    "temperature": "采样温度",
+    "serviceConfigTab": "服务配置",
+    "searchProviders": "搜索服务商…",
+    "filterAll": "全部",
+    "noMatchingProviders": "未找到匹配的服务商"
   },
   "tools": {
     "subtitleTranslator": {
@@ -355,36 +386,24 @@
       "metaDescription": "Markdown 文档翻译，保留代码块、LaTeX、链接与 Front Matter，适配 Hugo、Jekyll、Docusaurus 文档站。",
       "faq": [
         {
-          "q": "免费的 Markdown 翻译工具哪个好用？",
-          "a": "MDTranslator 是免费开源的浏览器端 Markdown 翻译工具：原文不经服务器、API Key 仅存本地 localStorage。支持 Google 免费翻译和 DeepSeek、Claude、GPT、Gemini、DeepL 等 30+ 引擎，覆盖 130+ 种目标语言。自动跳过代码块、LaTeX 公式、链接 URL 和 Front Matter，翻译后无需手动修复格式，可直接发布到 Hugo、Jekyll、Hexo、VitePress、Docusaurus。"
-        },
-        {
           "q": "翻译 Markdown 文档时如何保留代码块和公式？",
-          "a": "用占位符保护策略：代码块（```围栏代码```）、内联代码（`code`）、LaTeX 公式（$...$、$$...$$）、链接 URL、图片路径、HTML/JSX 标签先替换成 `<<<MULTILINE_CODE_x>>>`、`<<<HTML_x>>>` 等占位符送翻译引擎，翻译完原样还原。Frontmatter 默认整块跳过，可在「翻译内容」勾选「翻译 frontmatter」一并处理；同样的开关可单独控制代码块、LaTeX、链接文本。技术文档翻译后格式完整，无需手动修复。"
+          "a": "用占位符保护策略：代码块（```围栏代码```）、内联代码（`code`）、LaTeX 公式（$...$、$$...$$）、链接 URL、图片路径、HTML/JSX 标签先替换成 `<<<MULTILINE_CODE_x>>>`、`<<<HTML_x>>>` 等占位符送翻译引擎，翻译完原样还原。Frontmatter 默认整块跳过，可在「翻译内容」勾选「翻译 frontmatter」一并处理；同样的开关可单独控制代码块、LaTeX、链接文本。"
         },
         {
-          "q": "翻译技术文档用机器翻译还是 AI 翻译？哪个最合适？",
-          "a": "技术文档强烈推荐 AI 大模型，机器翻译只适合快速预览。AI 大模型能识别上下文里的库名、函数名、变量名不乱译——首选 Claude Sonnet（API 文档术语精度最高），DeepSeek 性价比极高（中文技术博客标配），Gemini 适合整本书级长文档（1M token 上下文）。机器翻译（Google 免费版、DeepL）只适合快速预览：长 Markdown 文档会被截断、技术术语容易被误译成日常词。引擎配置可与 [字幕翻译](../subtitle-translator)、[JSON 翻译](../json-translate) 共享。"
-        },
-        {
-          "q": "怎么翻译 GitHub README 或整个 VitePress、Docusaurus 文档站？",
-          "a": "整个 docs/ 目录批量上传，Front Matter 里的 title、description 字段勾选「翻译 frontmatter」一并处理，slug 和 permalink 字段不会被翻译。代码块、命令行示例、API 端点会自动跳过——只翻译注释和说明文本。翻译完直接放回原目录即可让框架按 i18n.locales 多语言路由识别。VitePress 用 zh/、en/ 子目录，Docusaurus 用 i18n/{locale}/ 结构。"
+          "q": "怎么批量翻译 Markdown 和 GitHub README？",
+          "a": "可以一次选择多个 Markdown 文件进行翻译。默认保留 YAML Front Matter。开启「翻译 Front Matter」后，导出前请检查其中的字段和值。"
         },
         {
           "q": "支持 GFM、MDX、Astro 这些 Markdown 方言吗？",
-          "a": "标准 CommonMark 和 GFM（GitHub Flavored Markdown）全支持，包括表格、任务列表、删除线、围栏代码块。MDX（带 JSX 组件的 Markdown）和 Astro Components：组件标签（如 `<Alert>`、`</Alert>`、带属性的 `<Alert title={var}>`）会作为整块占位符保护起来不参与翻译，而标签之间的纯文本会照常翻译（如 `<Alert>这段会被翻译</Alert>`）。复杂 MDX 想完全跳过格式可在「格式模式」里打开「忽略格式」开关，按纯文本翻译。"
-        },
-        {
-          "q": "有什么工具可以批量翻译技术博客文章？",
-          "a": "MDTranslator 支持批量上传多个 Markdown 文件，一键翻译为目标语言。保留 Front Matter 元数据，翻译后的文章可直接部署到 Hugo、Jekyll、Hexo 等博客框架。"
+          "a": "完整支持标准 CommonMark 和 GFM（GitHub Flavored Markdown）规范的 `.md`、`.markdown` 文档，包括表格、任务列表、删除线与围栏代码块。Markdown 中的简单内嵌 HTML 或组件标签（如 `<Alert>`、`</Alert>`、`<Alert title={var}>`）会作为占位符保护起来，仅翻译标签之间的纯文本。但围栏代码块之外包含 `import`、`export` 或嵌入式 JS 表达式的 `.mdx`、Astro 文件并不支持——这些代码片段会被直接送去翻译，开启「忽略格式」同样会把代码当成纯文本翻译。"
         },
         {
           "q": "要翻译的不是 Markdown，是字幕或 JSON 配置文件怎么办？",
-          "a": "字幕文件（SRT/ASS/VTT/SBV/LRC）请用 [字幕翻译器](../subtitle-translator)，保留时间轴和 ASS 样式标签；JSON 国际化文件（i18next、next-intl、vue-i18n 那种 key-value 结构）请用 [JSON 翻译](../json-translate)，按 Key 路径选择性翻译，可保护占位符 {name}、{count} 不被破坏。三个翻译工具共享同一套引擎配置和 API Key，跨工具切换无需重复设置。"
+          "a": "字幕文件（SRT/ASS/VTT/SBV/LRC）请用 [字幕翻译器](../subtitle-translator)，保留时间轴和 ASS 样式标签；JSON 国际化文件（i18next、next-intl、vue-i18n 那种 key-value 结构）请用 [JSON 翻译](../json-translate)，按 Key 路径选择性翻译，可保护占位符 {name}、{count} 不被破坏。三个翻译工具共享同一套引擎配置和 API 密钥，跨工具切换无需重复设置。"
         },
         {
           "q": "翻译后的 Markdown 会上传到服务器吗？",
-          "a": "完全前端处理：Markdown 文档读取、解析、翻译请求都在浏览器内完成，原文不经过我们的服务器存储。LLM 引擎的请求直接从你的浏览器发往你配置的 API 端点（OpenAI、DeepSeek 等），API Key 仅保存在本地 localStorage。翻译缓存使用浏览器 IndexedDB。"
+          "a": "完全前端处理：Markdown 文档读取、解析、翻译请求都在浏览器内完成，原文不经过我们的服务器存储。LLM 引擎的请求直接从你的浏览器发往你配置的 API 端点（OpenAI、DeepSeek 等），API 密钥仅保存在本地 localStorage。翻译缓存使用浏览器 IndexedDB。"
         }
       ],
       "features": [
@@ -417,7 +436,7 @@
     },
     "dataBatch": {
       "title": "数据批处理",
-      "description": "Excel 表格批量去重、列提取、文本合并，多规则按序执行"
+      "description": "粘贴表格数据，按前两列去重并提取第三列。第二列为 Approved 时，第三列也参与去重。"
     },
     "textJoiner": {
       "title": "文本拼接",
@@ -457,7 +476,7 @@
     },
     "dataParserImgPrompt": {
       "title": "IMGPrompt 数据生成",
-      "description": "批量生成 IMGPrompt JSON 数据"
+      "description": "批量生成与预览 IMGPrompt JSON 词库"
     },
     "braceExpander": {
       "title": "格式批量生成",
@@ -483,7 +502,7 @@
     "title": "ToolsByAI | 免费开源的 AI 翻译与数据处理工具集",
     "description": "ToolsByAI 集合 20 款免费工具：字幕、Markdown、JSON i18n 翻译，文本/JSON 批处理。30+ AI 引擎，全前端处理。",
     "homeTitle": "ToolsByAI 工具集",
-    "homeDescription": "20 款实用工具，涵盖多语言翻译、文本处理、JSON 编辑和数据转换，助力开发者和创作者提升效率。",
+    "homeDescription": "批量处理文本和文件，省下逐行修改、反复复制粘贴的时间。",
     "ogTitle": "ToolsByAI | 免费开源的 AI 翻译与数据处理工具集",
     "ogDescription": "ToolsByAI 集合 20 款免费工具：字幕、Markdown、JSON i18n 翻译，文本/JSON 批处理。30+ AI 引擎，全前端处理。"
   },
@@ -648,7 +667,6 @@
   },
   "NotFound": {
     "title": "页面未找到",
-    "description": "你访问的页面不存在或已移动。",
-    "goHome": "返回首页"
+    "description": "你访问的页面不存在或已移动。"
   }
 }

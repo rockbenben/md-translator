@@ -15,7 +15,7 @@
     "presetEmptyHint": "Kein Glossar vorhanden — auf + klicken zum Erstellen",
     "presetNew": "Neues Glossar",
     "presetRename": "Umbenennen",
-    "presetDelete": "Löschen",
+    "presetDelete": "Glossar löschen",
     "presetDeleteConfirm": "Dieses Glossar löschen?",
     "presetNamePlaceholder": "Glossarname (z. B. eine Serie)",
     "edit": "Begriffe bearbeiten",
@@ -50,14 +50,27 @@
     "ignoredSourceLangCodes": "Zielsprachcodes, die der Quellsprache entsprechen, wurden ignoriert: {codes}",
     "partialExportFailed": "Export einiger Sprachen fehlgeschlagen: {items}",
     "userGuide": "Benutzerhandbuch",
-    "apiKeyPrivacy": "Wird nur in diesem Browser gespeichert und nie mit einem Server synchronisiert.",
+    "apiKeyPrivacy": "Der Schlüssel bleibt in diesem Browser gespeichert und wird an den gewählten Dienst gesendet. Bei Weiterleitung erhält auch der Proxy den Schlüssel und den zu übersetzenden Text.",
     "dragAndDropText": "Klicken oder Datei hierher ziehen zum Hochladen",
+    "dropFilesHere": "Dateien hier ablegen",
+    "uploadFile": "Hochladen",
     "supportedFormats": "Unterstützte Formate:",
+    "unsupportedFileFormat": "Nicht unterstütztes Dateiformat: {files} (unterstützt: {formats})",
     "configuration": "Konfiguration",
     "operation": "Operation",
     "optional": "Optional",
     "pleaseWait": "Bitte warten...",
-    "pasteUploadContent": "Oder Text hier eingeben/einfügen",
+    "batchProcessing": "Verarbeite {current}/{total}: {fileName}",
+    "batchResult": "Stapelverarbeitung abgeschlossen. {exported} von {total} Dateien ausgegeben.",
+    "browserDownloadRequested": "Zum Download an den Browser übergeben: {fileName}",
+    "emptyResult": "Verarbeitung abgeschlossen. Das Ergebnis ist leer.",
+    "loadExample": "Beispiel laden",
+    "fileEncoding": "Dateikodierung",
+    "resetDefaults": "Standard wiederherstellen",
+    "selectPreset": "Voreinstellung wählen",
+    "lineCount": "{count} Zeilen",
+    "apiKey": "API-Schlüssel",
+    "pasteUploadContent": "Text eingeben oder einfügen, oder Dateien hierher ziehen",
     "example": "Beispiel",
     "sourceLanguage": "Quellsprache",
     "targetLanguage": "Zielsprache",
@@ -117,7 +130,7 @@
     "sameLanguageTarget": "Quell- und Zielsprache sind gleich; Zielsprache automatisch angepasst auf",
     "sameLanguageSource": "Quell- und Zielsprache sind gleich; Quellsprache automatisch angepasst auf",
     "enterApiKey": "API-Schlüssel eingeben oder zur kostenlosen API wechseln.",
-    "enterApiUrl": "Bitte konfigurieren Sie die API-URL in „Weitere Provider-Einstellungen“.",
+    "enterApiUrl": "Bitte konfigurieren Sie die API-URL in „Einstellungen für Übersetzungsdienste“.",
     "serviceUnavailable": "{service} ist vorübergehend nicht erreichbar — prüfen Sie Netzwerk und Dienstadresse, versuchen Sie es später erneut oder wechseln Sie zu einem anderen Übersetzungsdienst.",
     "serviceUnavailableSwitched": "{service} ist vorübergehend nicht erreichbar — automatisch zu {fallback} gewechselt. Prüfen Sie den Dienst und wechseln Sie in den Einstellungen zurück, wenn Sie ihn weiter nutzen möchten.",
     "noFileUploaded": "Bitte laden Sie zuerst eine Datei hoch.",
@@ -125,7 +138,6 @@
     "noSourceText": "Bitte Text eingeben oder einfügen.",
     "textExtracted": "Text extrahiert, ",
     "sourceArea": "Eingabebereich",
-    "resultArea": "Ergebnisbereich",
     "translationMode": "Übersetzungsmodus",
     "textProcessed": "Verarbeitung abgeschlossen",
     "updateCount": "Aktualisierte Einträge",
@@ -141,6 +153,9 @@
     "replaceText": "Text ersetzen",
     "generateJson": "JSON generieren",
     "exportSettingTooltip": "Konfiguration in Datei exportieren",
+    "exportSettingsShare": "Teilbare Einstellungen exportieren",
+    "exportSettingsBackup": "Sicherung mit Zugangsdaten",
+    "exportSettingsBackupWarning": "Diese Datei enthält API-Schlüssel und Verbindungseinstellungen im Klartext. Bewahren Sie sie privat auf.",
     "importSettingTooltip": "Konfiguration aus Datei importieren",
     "exportSettingSuccess": "Einstellungen exportiert",
     "exportSettingError": "Export fehlgeschlagen, bitte erneut versuchen",
@@ -191,7 +206,7 @@
     "apiStatusFailed": "Verbindung fehlgeschlagen",
     "apiStatusTimeout": "Zeitüberschreitung der Verbindung",
     "testConnection": "Verbindung testen",
-    "moreProviderSettings": "Weitere Provider-Einstellungen",
+    "translationServiceSettings": "Einstellungen für Übersetzungsdienste",
     "networkUnavailable": "Der Übersetzungsdienst ist vorübergehend nicht erreichbar — möglicherweise ein Netzwerkproblem oder der Dienst hat einen kurzen Aussetzer. Versuchen Sie es später erneut oder wechseln Sie zu einem anderen Übersetzungsdienst.",
     "translationTimeout": "Die Übersetzungsanfrage hat das Zeitlimit überschritten — möglicherweise ein langsames Netzwerk oder der Dienst braucht zu lange zum Antworten. Versuche es später erneut oder wechsle zu einem anderen Übersetzungsdienst.",
     "translationTimeoutLocal": "Zeitüberschreitung bei der Übersetzung mit dem lokalen Modell. Häufige Ursachen: Die Parallelität übersteigt die parallelen Slots deines lokalen Servers, sodass Anfragen dort bis zur Zeitüberschreitung warten; oder das Modell hängt in einer Wiederholungsschleife (meist falsche Ausgangssprache). Verringere bei diesem Dienst „Aufrufparameter → Parallele Zeilen“ oder erhöhe „Erweiterte Einstellungen → Zeitüberschreitung“, und prüfe, ob die gewählte Ausgangssprache zum Text passt.",
@@ -221,14 +236,12 @@
     "errorHint429": "Anfragelimit überschritten, bitte später erneut versuchen",
     "errorHint456": "Übersetzungskontingent für diesen Zeitraum aufgebraucht",
     "errorHint5xx": "Serverfehler, bitte später erneut versuchen",
-    "errorHintRelay": "Netzwerkfehler (möglicherweise CORS) — aktivieren Sie „API-Relay“ unter „Weitere Provider-Einstellungen“",
-    "errorHintRelay403": "Die API hat 403 Forbidden zurückgegeben — aktivieren Sie „API-Relay“ unter „Weitere Provider-Einstellungen“",
+    "errorHintRelay": "Netzwerkfehler (möglicherweise CORS) — aktivieren Sie „API-Relay“ unter „Einstellungen für Übersetzungsdienste“",
+    "errorHintRelay403": "Die API hat 403 Forbidden zurückgegeben — aktivieren Sie „API-Relay“ unter „Einstellungen für Übersetzungsdienste“",
     "errorHintCors": "Diese Adresse ist nicht erreichbar — prüfen Sie die Adresse und ob der Dienst Cross-Origin-Anfragen (CORS) erlaubt. Eigene Gateways und lokale Modelle müssen das selbst aktivieren, oder nutzen Sie Ihr eigenes API-Relay",
     "errorHintGeminiKey": "Gemini nicht erreichbar: Prüfen Sie zuerst Ihr Netzwerk (manche Netzwerke erreichen Google-Dienste nicht direkt). Ist das Netzwerk in Ordnung, lehnt Google seit dem 19.06.2026 uneingeschränkte API-Schlüssel ab — erstellen Sie Ihren Schlüssel in AI Studio neu (standardmäßig eingeschränkt) oder fügen Sie dem alten Schlüssel in der Google Cloud Console eine Gemini-API-Einschränkung hinzu",
     "rateLimitCooldown": "Anfragelimit erreicht — kurze Pause, automatischer neuer Versuch",
     "faqHeading": "Häufige Fragen",
-    "homeIndexEyebrow": "Index",
-    "homeCategoryEyebrow": "{n} Kategorien",
     "openNavigation": "Navigation öffnen",
     "goHome": "Zur Startseite",
     "primaryNav": "Hauptnavigation",
@@ -240,7 +253,24 @@
     "selectLanguage": "Sprache auswählen",
     "noMatchFound": "Kein Treffer",
     "backToTop": "Zurück nach oben",
-    "exportOptions": "Exportoptionen"
+    "exportOptions": "Exportoptionen",
+    "searchToolsPlaceholder": "Tools oder Formate suchen (SRT, Markdown, JSON)...",
+    "quickJump": "Schnellzugriff",
+    "recentTools": "Zuletzt verwendet",
+    "pinnedTools": "Angeheftet",
+    "pinTool": "Tool anheften",
+    "unpinTool": "Anheften aufheben",
+    "featuredTranslation": "KI-Übersetzung",
+    "trustOpenSource": "Kostenlos & Open Source",
+    "trustLocalFirst": "Lokale Browser-Verarbeitung",
+    "trustMultiEngine": "30+ KI-Engines",
+    "footerTagline": "Kostenlos & Open Source · Verarbeitung läuft lokal im Browser",
+    "commandPaletteHint": "↑↓ Wählen · Enter Öffnen · Esc Schließen",
+    "progressProbing": "Verbindung wird geprüft…",
+    "progressRateLimited": "Ratenlimit erreicht, Pause…",
+    "resumeTranslation": "Übersetzung fortsetzen",
+    "retranslate": "Erneut übersetzen",
+    "batchFilesExported": "{count} Dateien exportiert"
   },
   "MDTranslator": {
     "clientDescription": "Markdown-Dateien hochladen oder Text einfügen. Behält Format, Code und Formeln intelligent bei, Ein-Klick-Übersetzung in mehrere Sprachen.",
@@ -267,7 +297,6 @@
     "resetCache": "Cache löschen",
     "resetCacheSuccess": "Übersetzungscache gelöscht",
     "resetCacheFail": "Übersetzungs-Cache konnte nicht geleert werden",
-    "resetConfig": "Standard wiederherstellen",
     "testConfig": "API testen",
     "testConfigTooltip": "Prüfen, ob aktuelle API-Konfiguration gültig ist",
     "testConfigSuccess": "API-Konfiguration gültig",
@@ -303,7 +332,7 @@
     "delayTime": "Verzögerungszeit",
     "delayTimeExtra": "Wartezeit zwischen aufeinanderfolgenden Anfragen. Erhöhen, wenn Sie häufig in die Ratenbegrenzung geraten",
     "useRelay": "API-Relay",
-    "useRelayTooltip": "Aktiviere das API-Relay bei CORS- oder 403-Fehlern. Anfragen laufen dann über das Relay zum Provider – es leitet nur weiter und speichert nichts.",
+    "useRelayTooltip": "Bei aktivierter Weiterleitung geht die Übersetzungsanfrage zuerst an den Proxy und dann an den Anbieter.",
     "useRelayCustomUrl": "Benutzerdefinierter Endpunkt in Verwendung: Das eingebaute öffentliche Relay leitet nur von ihm deklarierte Adressen weiter, daher wird diese Adresse nie dorthin gesendet — Anfragen gehen direkt. Um über ein Relay zu gehen, aktivieren Sie den Schalter und tragen Sie unten Ihre eigene Relay-Adresse ein.",
     "useRelayLocalOnly": "Lokale oder private Adresse: Nur dieser Rechner erreicht sie, ein Relay kommt nicht hin – bei dieser Adresse bleibt der Schalter wirkungslos.",
     "relayBase": "Relay-Adresse",
@@ -312,7 +341,6 @@
     "reasoningEffort": "Reasoning-Aufwand",
     "reasoningEffortExtra": "Off deaktiviert das Denken (Standard); aktiviert ist es meist genauer, aber langsamer und verbraucht mehr Tokens. Benutzerdefinierte Modelle bieten zudem Auto = der modelleigenen Voreinstellung folgen (nur verwenden, wenn Off einen API-Fehler verursacht).",
     "reasoningEffortNoOff": "Dieser Anbieter unterstützt kein vollständiges Abschalten des Reasonings — Min sendet seine niedrigste Stufe, es wird also weiterhin nachgedacht und abgerechnet. Höhere Stufen sind meist genauer, aber langsamer und teurer. Benutzerdefinierte Modelle bieten zusätzlich Auto = dem Standard des Modells folgen.",
-    "presetSelect": "Voreinstellung wählen",
     "presetSave": "Als neue Voreinstellung speichern",
     "presetDelete": "Aktuelle Voreinstellung löschen",
     "presetNamePlaceholder": "Voreinstellungsname (z. B. Untertitel / Technische Doku)",
@@ -335,9 +363,12 @@
     "globalPrompts": "LLM-Prompts (global)",
     "globalPromptsExtra": "Alle LLM-Dienste teilen sich diese Prompts; ein Dienstwechsel setzt sie nicht zurück",
     "credentialsGroup": "Zugangsdaten",
-    "modelGroup": "Modell",
     "callParamsGroup": "Aufrufparameter",
-    "temperature": "Temperatur"
+    "temperature": "Temperatur",
+    "serviceConfigTab": "Dienst-Konfig.",
+    "searchProviders": "Anbieter suchen...",
+    "filterAll": "Alle",
+    "noMatchingProviders": "Keine passenden Anbieter"
   },
   "tools": {
     "subtitleTranslator": {
@@ -355,28 +386,16 @@
       "metaDescription": "Markdown-Übersetzer: Code-Blöcke, LaTeX, Links, Front Matter. 30+ KI-Engines: DeepSeek, Claude, GPT. Hugo, Jekyll, Docusaurus.",
       "faq": [
         {
-          "q": "Welches kostenlose Markdown-Übersetzungstool funktioniert am besten?",
-          "a": "MDTranslator ist ein kostenloser, Open-Source-, browser-seitiger Markdown-Übersetzer: Quelle verlässt nie Ihren Rechner, API-Key bleibt in localStorage. Unterstützt Google Free Translate plus DeepSeek, Claude, GPT, Gemini, DeepL — insgesamt 30+ Engines, abdeckend 130+ Zielsprachen. Überspringt automatisch Code-Blöcke, LaTeX-Formeln, Link-URLs und Front Matter — Sie können direkt zu Hugo, Jekyll, Hexo, VitePress oder Docusaurus veröffentlichen, ohne manuelle Format-Reparatur."
-        },
-        {
           "q": "Wie bewahrt man Code-Blöcke und Formeln bei der Markdown-Übersetzung?",
-          "a": "Das Tool nutzt eine Platzhalter-Schutzstrategie: Code-Fences (```fenced code```), Inline-Code (`code`), LaTeX-Formeln ($...$, $$...$$), Link-URLs, Bildpfade und HTML/JSX-Tags werden mit `<<<MULTILINE_CODE_x>>>`, `<<<HTML_x>>>` etc. ersetzt, bevor sie an den Übersetzer geschickt werden, danach wortgetreu wiederhergestellt. Front Matter wird standardmäßig übersprungen; aktivieren Sie „Frontmatter übersetzen\" zum Einschließen. Separate Schalter steuern Code-Blöcke, LaTeX und Link-Text. Technische Docs kommen format-perfekt heraus, ohne manuelle Reparatur."
-        },
-        {
-          "q": "Technische Dokumentation: Maschinelle Übersetzung oder KI/LLM? Was eignet sich am besten?",
-          "a": "KI/LLM wird für technische Inhalte dringend empfohlen; maschinelle Übersetzung eignet sich nur für Schnellvorschauen. KI/LLM-Modelle erkennen Bibliotheksnamen, Funktionsnamen und Variablen im Kontext, ohne sie falsch zu übersetzen — Claude Sonnet führt bei API-Doku-Terminologie-Genauigkeit, DeepSeek bietet hervorragenden Wert (De-facto-Standard für chinesische Tech-Blogs), Gemini passt zu buchlanger Dokumentation (1M-Token-Kontext). Maschinelle Übersetzung (Google free, DeepL) eignet sich nur für Schnellvorschauen — lange Markdown-Docs werden gekürzt, und technische Begriffe rutschen leicht in Alltagswörter ab. Die Engine-Konfiguration kann mit [Untertitel-Übersetzer](../subtitle-translator) und [JSON-Übersetzer](../json-translate) geteilt werden."
-        },
-        {
-          "q": "Wie übersetze ich eine GitHub-README oder eine komplette VitePress-/Docusaurus-Doku-Site?",
-          "a": "Laden Sie Ihr docs/-Verzeichnis im Batch hoch. Front-Matter-Felder wie title und description können mit 'Frontmatter übersetzen' einbezogen werden; slug- und permalink-Felder bleiben erhalten. Codeblöcke, CLI-Beispiele und API-Endpunkte werden automatisch übersprungen — nur Kommentare und Prosa werden übersetzt. Legen Sie übersetzte Dateien zurück ins Originalverzeichnis und Ihr Framework erkennt sie über die i18n.locales-Konfiguration. VitePress nutzt zh/-, en/-Unterordner; Docusaurus nutzt die i18n/{locale}/-Struktur."
-        },
-        {
-          "q": "Unterstützt es GFM-, MDX- oder Astro-Markdown-Dialekte?",
-          "a": "Standard-CommonMark und GFM (GitHub Flavored Markdown) werden vollständig unterstützt, einschließlich Tabellen, Aufgabenlisten, Durchstreichung und Fenced Code Blocks. MDX (Markdown mit JSX-Komponenten) und Astro Components: Komponenten-Tags (wie `<Alert>`, `</Alert>` oder mit Attributen `<Alert title={var}>`) werden als Block-Platzhalter geschützt und nicht übersetzt, während reiner Text zwischen den Tags ganz normal übersetzt wird (z.B. `<Alert>dieser Text wird übersetzt</Alert>`). Bei komplexem MDX, wo die Formatierung komplett übersprungen werden soll, aktivieren Sie im «Formatmodus» den Schalter «Formatierung ignorieren», um als reinen Text zu übersetzen."
+          "a": "Das Tool nutzt eine Platzhalter-Schutzstrategie: Code-Fences (```fenced code```), Inline-Code (`code`), LaTeX-Formeln ($...$, $$...$$), Link-URLs, Bildpfade und HTML/JSX-Tags werden mit `<<<MULTILINE_CODE_x>>>`, `<<<HTML_x>>>` etc. ersetzt, bevor sie an den Übersetzer geschickt werden, danach wortgetreu wiederhergestellt. Front Matter wird standardmäßig übersprungen; aktivieren Sie „Frontmatter übersetzen\" zum Einschließen. Separate Schalter steuern Code-Blöcke, LaTeX und Link-Text."
         },
         {
           "q": "Welches Tool kann technische Blogbeiträge im Stapel übersetzen?",
-          "a": "MDTranslator unterstützt den Stapel-Upload mehrerer Markdown-Dateien mit Ein-Klick-Übersetzung. Front-Matter-Metadaten bleiben für direktes Deployment auf Hugo, Jekyll oder Hexo erhalten."
+          "a": "Wähle mehrere Markdown-Dateien zur gemeinsamen Übersetzung aus. YAML-Front-Matter bleibt standardmäßig erhalten. Wenn du dessen Übersetzung aktivierst, prüfe vor dem Export alle Schlüssel und Werte."
+        },
+        {
+          "q": "Unterstützt es GFM-, MDX- oder Astro-Markdown-Dialekte?",
+          "a": "`.md`- und `.markdown`-Dateien nach Standard-CommonMark und GFM (GitHub Flavored Markdown) werden vollständig unterstützt, einschließlich Tabellen, Aufgabenlisten, Durchstreichung und umschlossener Codeblöcke. Inline-HTML- und einfache Komponenten-Tags in Markdown (wie `<Alert>`, `</Alert>`, `<Alert title={var}>`) werden als Platzhalter geschützt, während Klartext zwischen Tags übersetzt wird. `.mdx`- und Astro-Dateien mit `import`, `export` oder eingebetteten JS-Ausdrücken außerhalb von Codeblöcken werden nicht unterstützt — der Code würde mitübersetzt, und auch «Formatierung ignorieren» übersetzt Code als Klartext."
         },
         {
           "q": "Was ist, wenn ich statt Markdown Untertitel oder JSON-Konfigurationsdateien übersetzen muss?",
@@ -413,7 +432,7 @@
     },
     "dataBatch": {
       "title": "Batch-Datenprozessor",
-      "description": "Excel-Stapelverarbeitung — Deduplizierung, Spaltenextraktion, Textverbindung, mehrere Regeln in Reihenfolge"
+      "description": "Tabellendaten einfügen, Duplikate anhand der ersten beiden Spalten entfernen und die dritte Spalte extrahieren. Steht in Spalte zwei Approved, zählt auch Spalte drei für die Duplikatprüfung."
     },
     "textJoiner": {
       "title": "Text-Zusammenführer",
@@ -483,7 +502,7 @@
     "title": "ToolsByAI | Kostenlose KI-Dev- & Übersetzungstools",
     "description": "ToolsByAI: 20 Open-Source-Tools für Untertitel-, Markdown- und JSON-i18n-Übersetzung. Ohne Installation, im Browser.",
     "homeTitle": "ToolsByAI Werkzeugkasten",
-    "homeDescription": "20 Tools für Übersetzung, Text, JSON und Datenkonvertierung. Effizienzsteigerung für Entwickler und Creator.",
+    "homeDescription": "Bearbeite Texte und Dateien im Stapel und spare dir das Ändern einzelner Zeilen und ständiges Kopieren und Einfügen.",
     "ogTitle": "ToolsByAI | Kostenlose KI-Dev- & Übersetzungstools",
     "ogDescription": "ToolsByAI: 20 Open-Source-Tools für Untertitel-, Markdown- und JSON-i18n-Übersetzung. Ohne Installation, im Browser."
   },
@@ -648,7 +667,6 @@
   },
   "NotFound": {
     "title": "Seite nicht gefunden",
-    "description": "Die aufgerufene Seite existiert nicht oder wurde verschoben.",
-    "goHome": "Zur Startseite"
+    "description": "Die aufgerufene Seite existiert nicht oder wurde verschoben."
   }
 }

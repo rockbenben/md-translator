@@ -15,7 +15,7 @@
     "presetEmptyHint": "Chưa có bảng thuật ngữ — nhấn + để tạo",
     "presetNew": "Bảng thuật ngữ mới",
     "presetRename": "Đổi tên",
-    "presetDelete": "Xóa",
+    "presetDelete": "Xóa bảng thuật ngữ",
     "presetDeleteConfirm": "Xóa bảng thuật ngữ này?",
     "presetNamePlaceholder": "Tên bảng thuật ngữ (ví dụ: tên bộ phim)",
     "edit": "Chỉnh sửa thuật ngữ",
@@ -50,14 +50,27 @@
     "ignoredSourceLangCodes": "Đã bỏ qua các mã ngôn ngữ đích trùng với ngôn ngữ nguồn: {codes}",
     "partialExportFailed": "Xuất một số ngôn ngữ thất bại: {items}",
     "userGuide": "Hướng Dẫn Sử Dụng",
-    "apiKeyPrivacy": "Chỉ được lưu trong trình duyệt này, không bao giờ đồng bộ lên máy chủ.",
+    "apiKeyPrivacy": "Khóa được lưu trong trình duyệt này và gửi đến dịch vụ đã chọn. Nếu dùng máy chủ trung chuyển, máy chủ đó cũng nhận khóa và văn bản.",
     "dragAndDropText": "Nhấp hoặc kéo tệp vào đây để tải lên",
+    "dropFilesHere": "Thả tệp vào đây",
+    "uploadFile": "Tải lên",
     "supportedFormats": "Định dạng hỗ trợ:",
+    "unsupportedFileFormat": "Định dạng tệp không được hỗ trợ: {files} (định dạng hỗ trợ: {formats})",
     "configuration": "Cấu hình",
     "operation": "Thao tác",
     "optional": "Tùy chọn",
     "pleaseWait": "Vui lòng đợi...",
-    "pasteUploadContent": "Hoặc nhập/dán văn bản vào đây",
+    "batchProcessing": "Đang xử lý {current}/{total}: {fileName}",
+    "batchResult": "Đã xử lý xong lô. Đã xuất {exported}/{total} tệp.",
+    "browserDownloadRequested": "Đã gửi tới trình duyệt để tải xuống: {fileName}",
+    "emptyResult": "Đã xử lý xong. Kết quả trống.",
+    "loadExample": "Tải ví dụ",
+    "fileEncoding": "Bảng mã tệp",
+    "resetDefaults": "Khôi phục mặc định",
+    "selectPreset": "Chọn cài đặt sẵn",
+    "lineCount": "{count} dòng",
+    "apiKey": "Khóa API",
+    "pasteUploadContent": "Nhập hoặc dán văn bản, hoặc kéo thả tệp vào đây",
     "example": "Ví dụ",
     "sourceLanguage": "Ngôn ngữ nguồn",
     "targetLanguage": "Ngôn ngữ đích",
@@ -113,7 +126,7 @@
     "sameLanguageTarget": "Ngôn ngữ nguồn và đích giống nhau; đích tự động điều chỉnh thành",
     "sameLanguageSource": "Ngôn ngữ nguồn và đích giống nhau; nguồn tự động điều chỉnh thành",
     "enterApiKey": "Nhập khóa API hoặc chuyển sang API Miễn phí.",
-    "enterApiUrl": "Vui lòng cấu hình URL API trong \"Thêm cài đặt Provider\".",
+    "enterApiUrl": "Vui lòng cấu hình URL API trong \"Cài đặt dịch vụ dịch thuật\".",
     "serviceUnavailable": "Tạm thời không thể kết nối {service} — hãy kiểm tra mạng và địa chỉ dịch vụ, thử lại sau hoặc chuyển sang dịch vụ dịch khác.",
     "serviceUnavailableSwitched": "Tạm thời không thể kết nối {service} — đã tự động chuyển sang {fallback}. Hãy kiểm tra rồi chọn lại trong cài đặt nếu bạn muốn tiếp tục dùng.",
     "noFileUploaded": "Vui lòng tải tệp lên trước.",
@@ -121,13 +134,15 @@
     "noSourceText": "Vui lòng nhập hoặc dán văn bản.",
     "textExtracted": "Đã trích xuất văn bản, ",
     "sourceArea": "Khu vực đầu vào",
-    "resultArea": "Khu vực kết quả",
     "translationMode": "Chế độ dịch",
     "textProcessed": "Xử lý hoàn tất",
     "updateCount": "Mục đã cập nhật",
     "startProcess": "Bắt đầu",
     "result": "Kết quả",
     "exportSettingTooltip": "Xuất cấu hình ra tệp",
+    "exportSettingsShare": "Xuất cài đặt để chia sẻ",
+    "exportSettingsBackup": "Sao lưu kèm thông tin xác thực",
+    "exportSettingsBackupWarning": "Tệp này chứa khóa API và cài đặt kết nối dưới dạng văn bản thuần. Hãy giữ tệp ở nơi riêng tư.",
     "importSettingTooltip": "Nhập cấu hình từ tệp",
     "exportSettingSuccess": "Đã xuất cài đặt",
     "exportSettingError": "Xuất thất bại, vui lòng thử lại",
@@ -178,7 +193,7 @@
     "apiStatusFailed": "Kết nối thất bại",
     "apiStatusTimeout": "Hết thời gian kết nối",
     "testConnection": "Kiểm tra kết nối",
-    "moreProviderSettings": "Thêm cài đặt Provider",
+    "translationServiceSettings": "Cài đặt dịch vụ dịch thuật",
     "format": "Định dạng",
     "formatTooltip": "Định dạng: xóa dòng trống và khoảng trắng đầu/cuối",
     "resultToSource": "Kết quả ➔ Nguồn",
@@ -221,14 +236,12 @@
     "errorHint429": "Vượt quá giới hạn yêu cầu, vui lòng thử lại sau",
     "errorHint456": "Đã hết hạn mức dịch của kỳ này",
     "errorHint5xx": "Lỗi máy chủ, vui lòng thử lại sau",
-    "errorHintRelay": "Lỗi mạng (có thể do CORS) — hãy bật \"Chuyển tiếp API\" trong \"Thêm cài đặt Provider\"",
-    "errorHintRelay403": "API trả về 403 Forbidden — hãy bật \"Chuyển tiếp API\" trong \"Thêm cài đặt Provider\"",
+    "errorHintRelay": "Lỗi mạng (có thể do CORS) — hãy bật \"Chuyển tiếp API\" trong \"Cài đặt dịch vụ dịch thuật\"",
+    "errorHintRelay403": "API trả về 403 Forbidden — hãy bật \"Chuyển tiếp API\" trong \"Cài đặt dịch vụ dịch thuật\"",
     "errorHintCors": "Không thể kết nối tới địa chỉ này — hãy kiểm tra địa chỉ và xem dịch vụ có cho phép yêu cầu khác nguồn (CORS) hay không. Cổng tự dựng và mô hình cục bộ phải tự bật, hoặc dùng Chuyển tiếp API của riêng bạn",
     "errorHintGeminiKey": "Không thể kết nối Gemini: hãy kiểm tra mạng trước (một số mạng không thể truy cập trực tiếp dịch vụ Google). Nếu mạng bình thường, từ 19/06/2026 Google từ chối các API key không giới hạn — hãy tạo lại key trong AI Studio (mặc định đã giới hạn) hoặc thêm giới hạn Gemini API cho key cũ trong Google Cloud Console",
     "rateLimitCooldown": "Đạt giới hạn yêu cầu — tạm dừng một lát rồi tự động thử lại",
     "faqHeading": "Câu hỏi thường gặp",
-    "homeIndexEyebrow": "Mục lục",
-    "homeCategoryEyebrow": "{n} danh mục",
     "openNavigation": "Mở điều hướng",
     "goHome": "Về trang chủ",
     "primaryNav": "Điều hướng chính",
@@ -240,7 +253,24 @@
     "selectLanguage": "Chọn ngôn ngữ",
     "noMatchFound": "Không có kết quả",
     "backToTop": "Lên đầu trang",
-    "exportOptions": "Tùy chọn xuất"
+    "exportOptions": "Tùy chọn xuất",
+    "searchToolsPlaceholder": "Tìm công cụ hoặc định dạng (SRT, Markdown, JSON)...",
+    "quickJump": "Chuyển nhanh",
+    "recentTools": "Dùng gần đây",
+    "pinnedTools": "Đã ghim",
+    "pinTool": "Ghim công cụ",
+    "unpinTool": "Bỏ ghim",
+    "featuredTranslation": "Dịch thuật bằng AI",
+    "trustOpenSource": "Miễn phí & mã nguồn mở",
+    "trustLocalFirst": "Xử lý cục bộ trên trình duyệt",
+    "trustMultiEngine": "30+ mô hình AI",
+    "footerTagline": "Miễn phí & mã nguồn mở · Mọi xử lý diễn ra cục bộ trên trình duyệt",
+    "commandPaletteHint": "↑↓ Chọn · Enter Mở · Esc Đóng",
+    "progressProbing": "Đang kiểm tra kết nối…",
+    "progressRateLimited": "Đạt giới hạn tốc độ, đang tạm dừng…",
+    "resumeTranslation": "Tiếp tục dịch",
+    "retranslate": "Dịch lại",
+    "batchFilesExported": "Đã xuất {count} tệp"
   },
   "MDTranslator": {
     "clientDescription": "Tải lên tệp Markdown hoặc dán văn bản. Giữ nguyên định dạng, mã và công thức một cách thông minh. Dịch sang nhiều ngôn ngữ chỉ bằng một cú nhấp chuột.",
@@ -267,7 +297,6 @@
     "resetCache": "Xóa bộ nhớ đệm",
     "resetCacheSuccess": "Đã xóa bộ nhớ đệm bản dịch",
     "resetCacheFail": "Không thể xóa bộ nhớ đệm bản dịch",
-    "resetConfig": "Khôi phục mặc định",
     "testConfig": "Kiểm tra API",
     "testConfigTooltip": "Xác minh cấu hình API hiện tại",
     "testConfigSuccess": "Cấu hình API hợp lệ",
@@ -303,7 +332,7 @@
     "delayTime": "Độ trễ",
     "delayTimeExtra": "Thời gian chờ giữa hai yêu cầu liên tiếp. Tăng lên khi thường xuyên bị giới hạn tốc độ",
     "useRelay": "Chuyển tiếp API",
-    "useRelayTooltip": "Bật bộ chuyển tiếp API nếu bạn gặp lỗi CORS hoặc 403. Khi đó yêu cầu đi qua bộ chuyển tiếp tới nhà cung cấp; nó chỉ chuyển tiếp mà không lưu gì.",
+    "useRelayTooltip": "Khi bật, yêu cầu dịch sẽ đi qua máy chủ trung chuyển trước khi đến nhà cung cấp.",
     "useRelayCustomUrl": "Đang dùng endpoint tùy chỉnh: trạm trung chuyển công cộng tích hợp chỉ chuyển tiếp các địa chỉ mà nó khai báo, nên địa chỉ này không bao giờ được gửi đến đó — yêu cầu đi thẳng. Để đi qua trung chuyển, hãy bật công tắc và nhập địa chỉ trung chuyển của riêng bạn bên dưới.",
     "useRelayLocalOnly": "Địa chỉ cục bộ hoặc mạng riêng: chỉ máy này truy cập được, trạm trung chuyển không tới được — công tắc không có tác dụng với endpoint này.",
     "relayBase": "Địa chỉ trung chuyển",
@@ -312,7 +341,6 @@
     "reasoningEffort": "Mức độ suy luận",
     "reasoningEffortExtra": "Off tắt chế độ suy nghĩ (mặc định); bật lên thường chính xác hơn nhưng chậm hơn và tiêu tốn nhiều token hơn. Các mô hình tùy chỉnh còn có Auto = theo mặc định tích hợp của mô hình (chỉ dùng khi Off gây lỗi API).",
     "reasoningEffortNoOff": "Nhà cung cấp này không hỗ trợ tắt suy luận — Min gửi mức thấp nhất của nó, nghĩa là vẫn suy luận và vẫn tính phí. Mức cao hơn thường chính xác hơn nhưng chậm và tốn kém hơn. Mô hình tùy chỉnh còn có Auto = theo mặc định của chính mô hình.",
-    "presetSelect": "Chọn cài đặt sẵn",
     "presetSave": "Lưu như cài đặt sẵn mới",
     "presetDelete": "Xóa cài đặt sẵn hiện tại",
     "presetNamePlaceholder": "Tên cài đặt sẵn (ví dụ: Phụ đề / Tài liệu kỹ thuật)",
@@ -335,9 +363,12 @@
     "globalPrompts": "Prompt LLM (toàn cục)",
     "globalPromptsExtra": "Tất cả dịch vụ LLM dùng chung bộ prompt này; chuyển dịch vụ sẽ không đặt lại chúng",
     "credentialsGroup": "Thông tin xác thực",
-    "modelGroup": "Mô hình",
     "callParamsGroup": "Tham số gọi",
-    "temperature": "Nhiệt độ"
+    "temperature": "Nhiệt độ",
+    "serviceConfigTab": "Cấu hình dịch vụ",
+    "searchProviders": "Tìm nhà cung cấp...",
+    "filterAll": "Tất cả",
+    "noMatchingProviders": "Không tìm thấy nhà cung cấp"
   },
   "tools": {
     "subtitleTranslator": {
@@ -355,28 +386,16 @@
       "metaDescription": "Trình dịch Markdown giữ code block, LaTeX, link, Front Matter. 30+ engine AI: DeepSeek, Claude, GPT. Hugo, Jekyll, Docusaurus.",
       "faq": [
         {
-          "q": "Công cụ dịch Markdown miễn phí nào hoạt động tốt nhất?",
-          "a": "MDTranslator là trình dịch Markdown miễn phí, mã nguồn mở, phía trình duyệt: nguồn không bao giờ rời máy bạn, API key vẫn ở localStorage. Hỗ trợ Google free translate cùng DeepSeek, Claude, GPT, Gemini, DeepL — tổng cộng 30+ engine, bao phủ 130+ ngôn ngữ đích. Tự động bỏ qua khối mã, công thức LaTeX, URL và Front Matter, bạn có thể xuất bản trực tiếp lên Hugo, Jekyll, Hexo, VitePress hoặc Docusaurus mà không cần sửa định dạng thủ công."
-        },
-        {
           "q": "Làm thế nào để giữ nguyên khối mã và công thức khi dịch Markdown?",
-          "a": "Công cụ sử dụng chiến lược bảo vệ bằng placeholder: khối mã (```mã hàng rào```), mã inline (`code`), công thức LaTeX ($...$, $$...$$), URL, đường dẫn ảnh và thẻ HTML/JSX được thay bằng `<<<MULTILINE_CODE_x>>>`, `<<<HTML_x>>>` v.v. trước khi gửi đến trình dịch, sau đó khôi phục nguyên xi. Front Matter bị bỏ qua mặc định; bật «Dịch Frontmatter» để bao gồm. Các công tắc riêng kiểm soát khối mã, LaTeX và văn bản liên kết. Tài liệu kỹ thuật ra với định dạng hoàn hảo, không cần sửa thủ công."
-        },
-        {
-          "q": "Tài liệu kỹ thuật: dùng dịch máy hay dịch AI/LLM? Cái nào phù hợp nhất?",
-          "a": "AI/LLM được khuyến nghị mạnh mẽ cho nội dung kỹ thuật; dịch máy chỉ phù hợp cho xem nhanh. Mô hình AI/LLM nhận diện tên thư viện, hàm và biến trong ngữ cảnh mà không dịch sai — Claude Sonnet dẫn đầu về độ chính xác thuật ngữ tài liệu API, DeepSeek cho giá trị tuyệt vời (tiêu chuẩn thực tế cho blog kỹ thuật tiếng Trung), Gemini phù hợp với tài liệu cỡ một cuốn sách (ngữ cảnh 1M token). Dịch máy (Google miễn phí, DeepL) chỉ phù hợp xem nhanh — tài liệu Markdown dài bị cắt, thuật ngữ kỹ thuật dễ bị dịch nhầm thành từ thường ngày."
-        },
-        {
-          "q": "Cách dịch README trên GitHub hoặc cả một trang tài liệu VitePress / Docusaurus?",
-          "a": "Tải hàng loạt thư mục docs/. Các trường Front Matter như title, description có thể được dịch khi bật 'Dịch frontmatter'; các trường slug và permalink được giữ nguyên. Khối mã, ví dụ CLI và endpoint API được tự động bỏ qua — chỉ bình luận và nội dung văn bản được dịch. Đặt các tệp đã dịch trở lại thư mục gốc và framework sẽ nhận diện qua cấu hình i18n.locales. VitePress dùng thư mục con zh/, en/; Docusaurus dùng cấu trúc i18n/{locale}/."
-        },
-        {
-          "q": "Có hỗ trợ các phương ngữ Markdown như GFM, MDX, Astro không?",
-          "a": "Hỗ trợ đầy đủ CommonMark chuẩn và GFM (GitHub Flavored Markdown) gồm bảng, danh sách công việc, gạch ngang và khối mã có rào. Với MDX (Markdown có thành phần JSX) và Astro Components, thẻ thành phần được coi như khối đặc; thuộc tính văn bản thuần như <Alert>cái này sẽ được dịch</Alert> sẽ được dịch, còn thuộc tính dạng biểu thức (title={var}) được giữ nguyên để không phá vỡ mã. Với MDX phức tạp khi muốn bỏ qua hoàn toàn việc phân tích Markdown, hãy bật công tắc «Bỏ qua định dạng» để dịch toàn bộ dưới dạng văn bản thuần."
+          "a": "Công cụ sử dụng chiến lược bảo vệ bằng placeholder: khối mã (```mã hàng rào```), mã inline (`code`), công thức LaTeX ($...$, $$...$$), URL, đường dẫn ảnh và thẻ HTML/JSX được thay bằng `<<<MULTILINE_CODE_x>>>`, `<<<HTML_x>>>` v.v. trước khi gửi đến trình dịch, sau đó khôi phục nguyên xi. Front Matter bị bỏ qua mặc định; bật «Dịch Frontmatter» để bao gồm. Các công tắc riêng kiểm soát khối mã, LaTeX và văn bản liên kết."
         },
         {
           "q": "Công cụ nào dịch hàng loạt bài blog kỹ thuật?",
-          "a": "MDTranslator hỗ trợ tải hàng loạt file Markdown với dịch một click, giữ nguyên Front Matter."
+          "a": "Chọn nhiều tệp Markdown để dịch cùng lúc. YAML Front Matter được giữ nguyên theo mặc định. Nếu bật dịch phần này, hãy kiểm tra khóa và giá trị trước khi xuất."
+        },
+        {
+          "q": "Có hỗ trợ các phương ngữ Markdown như GFM, MDX, Astro không?",
+          "a": "Hỗ trợ đầy đủ các tệp `.md` và `.markdown` theo chuẩn CommonMark và GFM (GitHub Flavored Markdown), bao gồm bảng, danh sách việc cần làm, gạch ngang và khối mã có rào. Trong Markdown, các thẻ HTML hoặc thành phần đơn giản (như `<Alert>`, `</Alert>`, `<Alert title={var}>`) được giữ làm phần giữ chỗ còn văn bản thuần giữa các thẻ được dịch bình thường. Các tệp `.mdx` và Astro chứa `import`, `export` hoặc biểu thức JS nhúng ngoài khối mã không được hỗ trợ — phần mã đó sẽ bị gửi đi dịch, và bật «Bỏ qua định dạng» cũng sẽ dịch cả mã như văn bản thuần."
         },
         {
           "q": "Nếu cần dịch phụ đề hoặc tệp cấu hình JSON thay vì Markdown thì sao?",
@@ -413,7 +432,7 @@
     },
     "dataBatch": {
       "title": "Xử lý dữ liệu hàng loạt",
-      "description": "Xử lý dữ liệu Excel hàng loạt — loại bỏ trùng, trích xuất cột, hợp nhất văn bản, quy tắc nối tiếp"
+      "description": "Dán dữ liệu bảng để loại bỏ mục trùng dựa trên hai cột đầu và trích xuất cột thứ ba. Nếu cột thứ hai có giá trị Approved, cột thứ ba cũng được dùng để xác định mục trùng."
     },
     "textJoiner": {
       "title": "Công Cụ Ghép Văn Bản",
@@ -483,7 +502,7 @@
     "title": "ToolsByAI - Bộ Công Cụ Dịch Thuật & Dữ Liệu AI Online",
     "description": "ToolsByAI: 20 công cụ mã nguồn mở miễn phí cho dịch phụ đề, Markdown, JSON i18n và xử lý văn bản/JSON. 30+ engine AI.",
     "homeTitle": "Bộ ToolsByAI",
-    "homeDescription": "20 công cụ cho dịch, văn bản, JSON và chuyển đổi dữ liệu. Tăng cường hiệu quả cho nhà phát triển và người sáng tạo.",
+    "homeDescription": "Xử lý văn bản và tệp hàng loạt để tiết kiệm thời gian chỉnh từng dòng và sao chép, dán nhiều lần.",
     "ogTitle": "ToolsByAI - Bộ Công Cụ Dịch Thuật & Dữ Liệu AI Online",
     "ogDescription": "ToolsByAI: 20 công cụ mã nguồn mở miễn phí cho dịch phụ đề, Markdown, JSON i18n và xử lý văn bản/JSON. 30+ engine AI."
   },
@@ -648,7 +667,6 @@
   },
   "NotFound": {
     "title": "Không tìm thấy trang",
-    "description": "Trang bạn truy cập không tồn tại hoặc đã được di chuyển.",
-    "goHome": "Về trang chủ"
+    "description": "Trang bạn truy cập không tồn tại hoặc đã được di chuyển."
   }
 }

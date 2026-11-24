@@ -15,7 +15,7 @@
     "presetEmptyHint": "Belum ada glosarium — klik + untuk membuat",
     "presetNew": "Glosarium baru",
     "presetRename": "Ganti nama",
-    "presetDelete": "Hapus",
+    "presetDelete": "Hapus glosarium",
     "presetDeleteConfirm": "Hapus glosarium ini?",
     "presetNamePlaceholder": "Nama glosarium (mis. nama serial)",
     "edit": "Edit istilah",
@@ -50,14 +50,27 @@
     "ignoredSourceLangCodes": "Kode bahasa target yang sama dengan bahasa sumber diabaikan: {codes}",
     "partialExportFailed": "Gagal mengekspor beberapa bahasa: {items}",
     "userGuide": "Panduan Pengguna",
-    "apiKeyPrivacy": "Hanya disimpan di browser ini, tidak pernah disinkronkan ke server.",
+    "apiKeyPrivacy": "Disimpan di browser ini dan dikirim ke layanan terpilih. Jika menggunakan proksi bawaan atau khusus, proksi juga menerima kunci dan teks.",
     "dragAndDropText": "Klik atau seret file ke sini untuk mengunggah",
+    "dropFilesHere": "Jatuhkan file di sini",
+    "uploadFile": "Unggah",
     "supportedFormats": "Format yang didukung:",
+    "unsupportedFileFormat": "Format file tidak didukung: {files} (format yang didukung: {formats})",
     "configuration": "Konfigurasi",
     "operation": "Operasi",
     "optional": "Opsional",
     "pleaseWait": "Mohon tunggu...",
-    "pasteUploadContent": "Atau ketik/tempel teks di sini",
+    "batchProcessing": "Memproses {current}/{total}: {fileName}",
+    "batchResult": "Pemrosesan massal selesai. {exported} dari {total} file dihasilkan.",
+    "browserDownloadRequested": "Dikirim ke browser untuk diunduh: {fileName}",
+    "emptyResult": "Pemrosesan selesai. Hasilnya kosong.",
+    "loadExample": "Muat Contoh",
+    "fileEncoding": "Enkode berkas",
+    "resetDefaults": "Pulihkan Default",
+    "selectPreset": "Pilih Preset",
+    "lineCount": "{count} baris",
+    "apiKey": "Kunci API",
+    "pasteUploadContent": "Ketik atau tempel teks, atau seret dan lepas file di sini",
     "example": "Contoh",
     "sourceLanguage": "Bahasa Sumber",
     "targetLanguage": "Bahasa Target",
@@ -113,7 +126,7 @@
     "sameLanguageTarget": "Bahasa sumber dan target sama; target otomatis disesuaikan ke",
     "sameLanguageSource": "Bahasa sumber dan target sama; sumber otomatis disesuaikan ke",
     "enterApiKey": "Masukkan kunci API atau beralih ke API Gratis.",
-    "enterApiUrl": "Silakan konfigurasikan URL API di \"Pengaturan Provider lain\".",
+    "enterApiUrl": "Silakan konfigurasikan URL API di \"Pengaturan layanan terjemahan\".",
     "serviceUnavailable": "{service} sementara tidak dapat dijangkau — periksa jaringan dan alamat layanan, coba lagi nanti, atau beralih ke layanan terjemahan lain.",
     "serviceUnavailableSwitched": "{service} sementara tidak dapat dijangkau — otomatis beralih ke {fallback}. Periksa lalu pilih kembali di pengaturan jika ingin terus memakainya.",
     "noFileUploaded": "Silakan unggah file terlebih dahulu.",
@@ -121,13 +134,15 @@
     "noSourceText": "Silakan masukkan atau tempel teks.",
     "textExtracted": "Teks diekstrak, ",
     "sourceArea": "Area Input",
-    "resultArea": "Area Hasil",
     "translationMode": "Mode Terjemahan",
     "textProcessed": "Pemrosesan Selesai",
     "updateCount": "Entri diperbarui",
     "startProcess": "Mulai",
     "result": "Hasil",
     "exportSettingTooltip": "Ekspor konfigurasi ke file",
+    "exportSettingsShare": "Ekspor pengaturan untuk dibagikan",
+    "exportSettingsBackup": "Cadangkan dengan kredensial",
+    "exportSettingsBackupWarning": "File ini berisi kunci API dan pengaturan koneksi dalam teks biasa. Simpan secara pribadi.",
     "importSettingTooltip": "Impor konfigurasi dari file",
     "exportSettingSuccess": "Pengaturan diekspor",
     "exportSettingError": "Ekspor gagal, coba lagi",
@@ -178,7 +193,7 @@
     "apiStatusFailed": "Koneksi gagal",
     "apiStatusTimeout": "Waktu koneksi habis",
     "testConnection": "Uji koneksi",
-    "moreProviderSettings": "Pengaturan Provider lain",
+    "translationServiceSettings": "Pengaturan layanan terjemahan",
     "format": "Format",
     "formatTooltip": "Format: hapus baris kosong dan spasi di awal/akhir",
     "resultToSource": "Hasil ➔ Sumber",
@@ -221,14 +236,12 @@
     "errorHint429": "Batas permintaan terlampaui, silakan coba lagi nanti",
     "errorHint456": "Kuota terjemahan periode ini telah habis",
     "errorHint5xx": "Kesalahan server, silakan coba lagi nanti",
-    "errorHintRelay": "Kesalahan jaringan (kemungkinan CORS) — aktifkan \"Relay API\" di \"Pengaturan Provider lain\"",
-    "errorHintRelay403": "API mengembalikan 403 Forbidden — aktifkan \"Relay API\" di \"Pengaturan Provider lain\"",
+    "errorHintRelay": "Kesalahan jaringan (kemungkinan CORS) — aktifkan \"Relay API\" di \"Pengaturan layanan terjemahan\"",
+    "errorHintRelay403": "API mengembalikan 403 Forbidden — aktifkan \"Relay API\" di \"Pengaturan layanan terjemahan\"",
     "errorHintCors": "Tidak dapat terhubung ke alamat ini — periksa alamatnya dan pastikan layanan mengizinkan permintaan lintas-asal (CORS). Gateway mandiri dan model lokal harus mengaktifkannya sendiri, atau gunakan Relay API milik Anda",
     "errorHintGeminiKey": "Tidak dapat terhubung ke Gemini: periksa jaringan Anda terlebih dahulu (beberapa jaringan tidak dapat mengakses layanan Google secara langsung). Jika jaringan baik-baik saja, sejak 19 Juni 2026 Google menolak kunci API tanpa pembatasan — buat ulang kunci di AI Studio (dibatasi secara default) atau tambahkan pembatasan Gemini API pada kunci lama di Google Cloud Console",
     "rateLimitCooldown": "Batas permintaan tercapai — jeda sejenak, akan dicoba ulang otomatis",
     "faqHeading": "Pertanyaan umum",
-    "homeIndexEyebrow": "Indeks",
-    "homeCategoryEyebrow": "{n} kategori",
     "openNavigation": "Buka navigasi",
     "goHome": "Kembali ke beranda",
     "primaryNav": "Navigasi utama",
@@ -240,7 +253,24 @@
     "selectLanguage": "Pilih bahasa",
     "noMatchFound": "Tidak ada hasil",
     "backToTop": "Kembali ke atas",
-    "exportOptions": "Opsi ekspor"
+    "exportOptions": "Opsi ekspor",
+    "searchToolsPlaceholder": "Cari alat atau format (SRT, Markdown, JSON)...",
+    "quickJump": "Lompat cepat",
+    "recentTools": "Baru digunakan",
+    "pinnedTools": "Disematkan",
+    "pinTool": "Sematkan alat",
+    "unpinTool": "Lepas sematan",
+    "featuredTranslation": "Terjemahan AI",
+    "trustOpenSource": "Gratis & sumber terbuka",
+    "trustLocalFirst": "Pemrosesan lokal di browser",
+    "trustMultiEngine": "30+ mesin AI",
+    "footerTagline": "Gratis & sumber terbuka · Pemrosesan berjalan lokal di browser Anda",
+    "commandPaletteHint": "↑↓ Pilih · Enter Buka · Esc Tutup",
+    "progressProbing": "Memeriksa koneksi…",
+    "progressRateLimited": "Batas permintaan, menjeda…",
+    "resumeTranslation": "Lanjutkan terjemahan",
+    "retranslate": "Terjemahkan lagi",
+    "batchFilesExported": "{count} file diekspor"
   },
   "MDTranslator": {
     "clientDescription": "Unggah file Markdown atau tempel teks. Mempertahankan format, kode, dan rumus dengan cerdas. Terjemahan satu klik ke berbagai bahasa.",
@@ -267,7 +297,6 @@
     "resetCache": "Hapus Cache",
     "resetCacheSuccess": "Cache terjemahan dibersihkan",
     "resetCacheFail": "Gagal membersihkan cache terjemahan",
-    "resetConfig": "Pulihkan Default",
     "testConfig": "Tes API",
     "testConfigTooltip": "Verifikasi konfigurasi API saat ini",
     "testConfigSuccess": "Konfigurasi API Valid",
@@ -303,7 +332,7 @@
     "delayTime": "Penundaan",
     "delayTimeExtra": "Waktu tunggu antara dua permintaan berurutan. Perbesar jika sering terkena batas laju",
     "useRelay": "Relay API",
-    "useRelayTooltip": "Aktifkan relai API jika Anda menemui galat CORS atau 403. Permintaan lalu melewati relai menuju penyedia; ia hanya meneruskan tanpa menyimpan apa pun.",
+    "useRelayTooltip": "Saat aktif, permintaan terjemahan melewati proksi sebelum sampai ke penyedia layanan.",
     "useRelayCustomUrl": "Endpoint kustom sedang digunakan: relay publik bawaan hanya meneruskan alamat yang dideklarasikannya, jadi alamat ini tidak pernah dikirim ke sana — permintaan langsung terhubung. Untuk melalui relay, aktifkan sakelar dan masukkan alamat relai Anda sendiri di bawah.",
     "useRelayLocalOnly": "Alamat lokal atau jaringan privat: hanya komputer ini yang dapat menjangkau, relay tidak bisa — sakelar tidak berpengaruh pada endpoint ini.",
     "relayBase": "Alamat relai",
@@ -312,7 +341,6 @@
     "reasoningEffort": "Intensitas penalaran",
     "reasoningEffortExtra": "Off menonaktifkan pemikiran (default); mengaktifkannya biasanya lebih akurat tetapi lebih lambat dan menggunakan lebih banyak token. Model kustom juga punya Auto = mengikuti default bawaan model (gunakan hanya jika Off menyebabkan error API).",
     "reasoningEffortNoOff": "Penyedia ini tidak mendukung mematikan penalaran — Min mengirim level terendahnya, sehingga penalaran tetap berjalan dan tetap ditagih. Level lebih tinggi biasanya lebih akurat, tetapi lebih lambat dan lebih mahal. Model kustom juga menyediakan Auto = mengikuti bawaan model itu sendiri.",
-    "presetSelect": "Pilih Preset",
     "presetSave": "Simpan sebagai Preset Baru",
     "presetDelete": "Hapus Preset Saat Ini",
     "presetNamePlaceholder": "Nama preset (mis. Subtitel / Dokumen teknis)",
@@ -335,9 +363,12 @@
     "globalPrompts": "Prompt LLM (global)",
     "globalPromptsExtra": "Semua layanan LLM berbagi prompt ini; berpindah layanan tidak akan mereset-nya",
     "credentialsGroup": "Kredensial",
-    "modelGroup": "Model",
     "callParamsGroup": "Parameter Panggilan",
-    "temperature": "Suhu"
+    "temperature": "Suhu",
+    "serviceConfigTab": "Konfig. layanan",
+    "searchProviders": "Cari penyedia...",
+    "filterAll": "Semua",
+    "noMatchingProviders": "Penyedia tidak ditemukan"
   },
   "tools": {
     "subtitleTranslator": {
@@ -355,28 +386,16 @@
       "metaDescription": "Penerjemah Markdown menjaga blok kode, LaTeX, tautan, Front Matter. 30+ mesin AI: DeepSeek, Claude, GPT. Hugo, Jekyll, Docusaurus.",
       "faq": [
         {
-          "q": "Alat terjemahan Markdown gratis mana yang paling baik?",
-          "a": "MDTranslator adalah penerjemah Markdown gratis, open-source, sisi browser: sumber tidak pernah meninggalkan mesin Anda, kunci API tetap di localStorage. Mendukung Google Translate gratis beserta DeepSeek, Claude, GPT, Gemini, DeepL — total 30+ mesin, mencakup 130+ bahasa target. Otomatis melewati blok kode, rumus LaTeX, URL, dan Front Matter, Anda dapat menerbitkan langsung ke Hugo, Jekyll, Hexo, VitePress, atau Docusaurus tanpa perbaikan format manual."
-        },
-        {
           "q": "Bagaimana cara mempertahankan blok kode dan rumus saat menerjemahkan Markdown?",
-          "a": "Alat ini menggunakan strategi perlindungan placeholder: blok kode (```kode berpagar```), kode inline (`code`), rumus LaTeX ($...$, $$...$$), URL, jalur gambar, dan tag HTML/JSX diganti dengan `<<<MULTILINE_CODE_x>>>`, `<<<HTML_x>>>` dll. sebelum dikirim ke penerjemah, lalu dipulihkan apa adanya. Front Matter dilewati secara default; nyalakan «Terjemahkan Frontmatter» untuk menyertakannya. Sakelar terpisah mengontrol blok kode, LaTeX, dan teks tautan. Docs teknis keluar dengan format sempurna, tanpa perbaikan manual."
-        },
-        {
-          "q": "Dokumentasi teknis: mesin terjemahan atau terjemahan AI/LLM? Mana yang paling cocok?",
-          "a": "AI/LLM sangat direkomendasikan untuk konten teknis; mesin terjemahan hanya cocok untuk pratinjau cepat. Model AI/LLM mengenali nama library, fungsi, dan variabel dalam konteks tanpa salah menerjemahkan — Claude Sonnet memimpin pada akurasi terminologi dokumen API, DeepSeek menawarkan nilai sangat baik (standar de-facto untuk blog teknis Mandarin), Gemini cocok untuk dokumentasi sebesar buku (konteks 1M token). Mesin terjemahan (Google gratis, DeepL) hanya cocok untuk pratinjau cepat — dokumen Markdown panjang akan terpotong dan istilah teknis mudah salah diterjemahkan menjadi kata sehari-hari. Konfigurasi mesin dapat dibagikan dengan [Penerjemah Subtitle](../subtitle-translator) dan [Penerjemah JSON](../json-translate)."
-        },
-        {
-          "q": "Bagaimana menerjemahkan README GitHub atau seluruh situs dokumentasi VitePress / Docusaurus?",
-          "a": "Unggah batch direktori docs/ Anda. Field Front Matter seperti title dan description dapat diterjemahkan dengan mengaktifkan 'Terjemahkan frontmatter'; field slug dan permalink dipertahankan. Blok kode, contoh CLI, dan endpoint API otomatis dilewati — hanya komentar dan prosa yang diterjemahkan. Letakkan file terjemahan kembali ke direktori asli dan framework Anda akan mengambilnya melalui konfigurasi i18n.locales. VitePress menggunakan subfolder zh/, en/; Docusaurus menggunakan struktur i18n/{locale}/."
-        },
-        {
-          "q": "Apakah mendukung dialek Markdown seperti GFM, MDX, atau Astro?",
-          "a": "Dukungan penuh untuk CommonMark standar dan GFM (GitHub Flavored Markdown) termasuk tabel, daftar tugas, strikethrough, dan fenced code block. Untuk MDX (Markdown dengan komponen JSX) dan Astro Components, tag komponen diperlakukan sebagai blok buram; atribut teks biasa seperti <Alert>this gets translated</Alert> diterjemahkan, sementara atribut ekspresi (title={var}) dipertahankan apa adanya untuk menghindari kerusakan kode. Untuk MDX kompleks ketika ingin melewati parsing Markdown sepenuhnya, aktifkan sakelar «Abaikan Format» — semuanya akan diterjemahkan sebagai teks polos."
+          "a": "Alat ini menggunakan strategi perlindungan placeholder: blok kode (```kode berpagar```), kode inline (`code`), rumus LaTeX ($...$, $$...$$), URL, jalur gambar, dan tag HTML/JSX diganti dengan `<<<MULTILINE_CODE_x>>>`, `<<<HTML_x>>>` dll. sebelum dikirim ke penerjemah, lalu dipulihkan apa adanya. Front Matter dilewati secara default; nyalakan «Terjemahkan Frontmatter» untuk menyertakannya. Sakelar terpisah mengontrol blok kode, LaTeX, dan teks tautan."
         },
         {
           "q": "Alat apa yang menerjemahkan artikel teknis secara massal?",
-          "a": "MDTranslator mendukung unggah massal file Markdown dengan terjemahan satu klik, mempertahankan Front Matter."
+          "a": "Pilih beberapa file Markdown untuk diterjemahkan sekaligus. YAML Front Matter dipertahankan secara default. Jika Anda mengaktifkan terjemahannya, periksa kunci dan nilai sebelum mengekspor."
+        },
+        {
+          "q": "Apakah mendukung dialek Markdown seperti GFM, MDX, atau Astro?",
+          "a": "Dukungan penuh untuk file `.md` dan `.markdown` standar CommonMark dan GFM (GitHub Flavored Markdown), termasuk tabel, daftar tugas, coretan, dan blok kode berpagar. Di dalam Markdown, tag HTML atau komponen sederhana (seperti `<Alert>`, `</Alert>`, `<Alert title={var}>`) dilindungi sebagai placeholder sementara teks biasa di antara tag diterjemahkan. File `.mdx` dan Astro yang berisi `import`, `export`, atau ekspresi JS tertanam di luar blok kode tidak didukung — kode akan ikut dikirim untuk diterjemahkan, dan mengaktifkan «Abaikan Format» juga menerjemahkan kode sebagai teks biasa."
         },
         {
           "q": "Bagaimana jika perlu menerjemahkan subtitle atau file konfigurasi JSON, bukan Markdown?",
@@ -409,7 +428,7 @@
     },
     "dataBatch": {
       "title": "Pemrosesan Data Batch",
-      "description": "Pemrosesan data Excel batch — deduplikasi, ekstraksi kolom, gabung teks, aturan berurutan"
+      "description": "Tempel data tabel untuk menghapus duplikat berdasarkan dua kolom pertama dan mengekstrak kolom ketiga. Jika kolom kedua bernilai Approved, kolom ketiga juga dipakai untuk menentukan duplikat."
     },
     "textJoiner": {
       "title": "Penggabung Teks",
@@ -483,7 +502,7 @@
     "title": "ToolsByAI - Peralatan Data & Terjemahan AI untuk Developer",
     "description": "ToolsByAI: 20 alat open source untuk menerjemahkan subtitle, Markdown, dan JSON i18n. Tanpa instalasi, berbasis browser.",
     "homeTitle": "Suite ToolsByAI",
-    "homeDescription": "20 alat untuk terjemahan, teks, JSON, dan konversi data. Tingkatkan efisiensi pengembang dan kreator.",
+    "homeDescription": "Proses teks dan berkas sekaligus agar lebih sedikit waktu terpakai untuk mengedit baris demi baris dan menyalin berulang kali.",
     "ogTitle": "ToolsByAI - Peralatan Data & Terjemahan AI untuk Developer",
     "ogDescription": "ToolsByAI: 20 alat open source untuk menerjemahkan subtitle, Markdown, dan JSON i18n. Tanpa instalasi, berbasis browser."
   },
@@ -648,7 +667,6 @@
   },
   "NotFound": {
     "title": "Halaman Tidak Ditemukan",
-    "description": "Halaman yang Anda kunjungi tidak ada atau telah dipindahkan.",
-    "goHome": "Kembali ke Beranda"
+    "description": "Halaman yang Anda kunjungi tidak ada atau telah dipindahkan."
   }
 }

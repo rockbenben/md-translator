@@ -15,7 +15,7 @@
     "presetEmptyHint": "用語集がありません — + をクリックして作成",
     "presetNew": "新しい用語集",
     "presetRename": "名前を変更",
-    "presetDelete": "削除",
+    "presetDelete": "用語集を削除",
     "presetDeleteConfirm": "この用語集を削除しますか？",
     "presetNamePlaceholder": "用語集の名前（例：作品名）",
     "edit": "用語を編集",
@@ -50,14 +50,27 @@
     "ignoredSourceLangCodes": "源言語と同じ翻訳先言語コードは無視しました：{codes}",
     "partialExportFailed": "一部の言語のエクスポートに失敗しました：{items}",
     "userGuide": "利用ガイド",
-    "apiKeyPrivacy": "このブラウザにのみ保存され、サーバーには同期されません。",
+    "apiKeyPrivacy": "このブラウザーに保存され、選択したサービスへのリクエストで送信されます。組み込みまたは独自の中継を使うと、中継先にもキーと翻訳対象のテキストが送られます。",
     "dragAndDropText": "クリックまたはファイルをここにドラッグしてアップロード",
+    "dropFilesHere": "ファイルをここにドロップ",
+    "uploadFile": "アップロード",
     "supportedFormats": "対応フォーマット：",
+    "unsupportedFileFormat": "未対応のファイル形式です：{files}（対応フォーマット：{formats}）",
     "configuration": "設定",
     "operation": "操作",
     "optional": "任意",
     "pleaseWait": "お待ちください…",
-    "pasteUploadContent": "またはここにテキストを入力・貼り付け",
+    "batchProcessing": "処理中 {current}/{total}: {fileName}",
+    "batchResult": "一括処理が完了しました。{total} 件中 {exported} 件を出力しました。",
+    "browserDownloadRequested": "ブラウザーにダウンロードを依頼しました：{fileName}",
+    "emptyResult": "処理が完了しました。結果は空です。",
+    "loadExample": "例を読み込む",
+    "fileEncoding": "ファイルエンコーディング",
+    "resetDefaults": "デフォルトに戻す",
+    "selectPreset": "プリセットを選択",
+    "lineCount": "{count} 行",
+    "apiKey": "API キー",
+    "pasteUploadContent": "テキストを入力・貼り付け、またはファイルをここにドラッグ＆ドロップ",
     "example": "例",
     "sourceLanguage": "翻訳元言語",
     "targetLanguage": "翻訳先言語",
@@ -113,7 +126,7 @@
     "sameLanguageTarget": "翻訳元と翻訳先が同じ言語です。自動的に翻訳先を調整しました：",
     "sameLanguageSource": "翻訳元と翻訳先が同じ言語です。自動的に翻訳元を調整しました：",
     "enterApiKey": "APIキーを入力するか、無料APIに切り替えてください。",
-    "enterApiUrl": "「その他のプロバイダー設定」でAPIエンドポイントを設定してください。",
+    "enterApiUrl": "「翻訳サービスの設定」でAPIエンドポイントを設定してください。",
     "serviceUnavailable": "{service} に一時的に接続できません。ネットワークとサービスのアドレスを確認し、しばらくしてから再試行するか、別の翻訳サービスをご利用ください。",
     "serviceUnavailableSwitched": "{service} に一時的に接続できないため、{fallback} に自動で切り替えました。元のサービスを使い続ける場合は、確認後に設定で戻してください。",
     "noFileUploaded": "処理するファイルをアップロードしてください。",
@@ -121,13 +134,15 @@
     "noSourceText": "テキストを入力または貼り付けてください。",
     "textExtracted": "テキスト抽出完了、",
     "sourceArea": "入力エリア",
-    "resultArea": "結果エリア",
     "translationMode": "翻訳モード",
     "textProcessed": "処理完了",
     "updateCount": "更新された項目数",
     "startProcess": "処理開始",
-    "result": "処理結果",
+    "result": "結果",
     "exportSettingTooltip": "設定をファイルにエクスポート",
+    "exportSettingsShare": "共有用の設定をエクスポート",
+    "exportSettingsBackup": "認証情報を含むバックアップ",
+    "exportSettingsBackupWarning": "このファイルには API キーと接続設定が平文で含まれます。安全な場所に保管してください。",
     "importSettingTooltip": "ファイルから設定をインポート",
     "exportSettingSuccess": "設定をエクスポートしました",
     "exportSettingError": "エクスポートに失敗しました。再試行してください",
@@ -178,7 +193,7 @@
     "apiStatusFailed": "接続失敗",
     "apiStatusTimeout": "接続がタイムアウトしました",
     "testConnection": "接続テスト",
-    "moreProviderSettings": "その他のプロバイダー設定",
+    "translationServiceSettings": "翻訳サービスの設定",
     "format": "フォーマット",
     "formatTooltip": "フォーマット：空行および先頭・末尾の空白を除去",
     "resultToSource": "結果 ➔ 原文",
@@ -221,14 +236,12 @@
     "errorHint429": "リクエストが多すぎます。しばらくしてから再試行してください",
     "errorHint456": "今期の翻訳クォータを使い切りました",
     "errorHint5xx": "サーバーエラーです。しばらくしてから再試行してください",
-    "errorHintRelay": "ネットワークエラー（CORS 制限の可能性があります）。「その他のプロバイダー設定」で「API 中継」を有効にしてください",
-    "errorHintRelay403": "API が 403 Forbidden を返しました。「その他のプロバイダー設定」で「API 中継」を有効にしてください",
+    "errorHintRelay": "ネットワークエラー（CORS 制限の可能性があります）。「翻訳サービスの設定」で「API 中継」を有効にしてください",
+    "errorHintRelay403": "API が 403 Forbidden を返しました。「翻訳サービスの設定」で「API 中継」を有効にしてください",
     "errorHintCors": "このアドレスに接続できません。アドレスが正しいか、サービス側でクロスオリジン（CORS）が許可されているかを確認してください。自前のゲートウェイやローカルモデルでは自分で有効にする必要があります。または自分の API 中継をご利用ください",
     "errorHintGeminiKey": "Gemini に接続できません。まずネットワークを確認してください（一部のネットワークでは Google サービスに直接接続できません）。ネットワークに問題がなければ、2026年6月19日以降 Google は無制限の API キーを拒否しています。AI Studio でキーを再生成する（デフォルトで制限付き）か、Google Cloud コンソールで既存キーに Gemini API 制限を追加してください",
     "rateLimitCooldown": "レート制限に達したため少し待機し、自動的に再試行します",
     "faqHeading": "よくある質問",
-    "homeIndexEyebrow": "索引",
-    "homeCategoryEyebrow": "分類 {n} 件",
     "openNavigation": "ナビゲーションを開く",
     "goHome": "ホームへ戻る",
     "primaryNav": "メインナビゲーション",
@@ -240,7 +253,24 @@
     "selectLanguage": "言語を選択",
     "noMatchFound": "該当なし",
     "backToTop": "トップへ戻る",
-    "exportOptions": "エクスポートオプション"
+    "exportOptions": "エクスポートオプション",
+    "searchToolsPlaceholder": "ツールや形式を検索（SRT、Markdown、JSON など）…",
+    "quickJump": "クイック移動",
+    "recentTools": "最近使用",
+    "pinnedTools": "ピン留め",
+    "pinTool": "ピン留めする",
+    "unpinTool": "ピン留めを解除",
+    "featuredTranslation": "AI 翻訳",
+    "trustOpenSource": "無料・オープンソース",
+    "trustLocalFirst": "ローカルブラウザ処理",
+    "trustMultiEngine": "30+ AI エンジン",
+    "footerTagline": "無料・オープンソース · 処理はお使いのブラウザ内で完結",
+    "commandPaletteHint": "↑↓ 選択 · Enter 開く · Esc 閉じる",
+    "progressProbing": "接続を確認中…",
+    "progressRateLimited": "レート制限のため待機中…",
+    "resumeTranslation": "翻訳を再開",
+    "retranslate": "もう一度翻訳",
+    "batchFilesExported": "{count} 件のファイルを出力しました"
   },
   "MDTranslator": {
     "clientDescription": "Markdownファイルをアップロードまたはテキストを貼り付け。書式、コード、数式をスマートに保持し、ワンクリックで多言語に翻訳。",
@@ -267,7 +297,6 @@
     "resetCache": "キャッシュをクリア",
     "resetCacheSuccess": "翻訳キャッシュをクリアしました",
     "resetCacheFail": "翻訳キャッシュのクリアに失敗しました",
-    "resetConfig": "デフォルトに戻す",
     "testConfig": "APIテスト",
     "testConfigTooltip": "現在のAPI設定が有効か検証",
     "testConfigSuccess": "API設定は正常です",
@@ -303,7 +332,7 @@
     "delayTime": "遅延時間",
     "delayTimeExtra": "リクエストとリクエストの間の待機時間。レート制限に頻繁にかかる場合は大きくして速度を落とします",
     "useRelay": "API 中継",
-    "useRelayTooltip": "CORS や 403 エラーが出る場合は API 中継を有効にしてください。有効時はリクエストが中継を経由してプロバイダーへ届きます。転送のみで保存はしません。",
+    "useRelayTooltip": "オンにすると、翻訳リクエストはサービス提供元に届く前に中継サーバーを経由します。",
     "useRelayCustomUrl": "カスタムエンドポイント使用中：公開リレーは宣言済みのアドレスのみ転送するため、このアドレスが公開リレーに送られることはなく、直接接続されます。リレー経由にするには、オンにして下の欄に自前のリレーアドレスを入力してください。",
     "useRelayLocalOnly": "ローカルまたはプライベートネットワークのアドレスには、このマシンからのみアクセスできます。中転では到達できないため、このエンドポイントではスイッチは無効です。",
     "relayBase": "中継アドレス",
@@ -312,7 +341,6 @@
     "reasoningEffort": "推論強度",
     "reasoningEffortExtra": "Off で思考モードを無効化（既定）。有効にすると通常は精度が向上しますが、応答が遅くなりトークン消費が増えます。カスタムモデルには Auto もあり、モデル本来の既定に従います（Off で API エラーになる場合のみ使用）。",
     "reasoningEffortNoOff": "このサービスは思考のオフに対応していません。Min は最低レベルを送信するため、推論は行われ課金も発生します。上げるほど精度は上がりますが、遅く高コストになります。カスタムモデルには Auto（モデル既定に従う）もあります。",
-    "presetSelect": "プリセットを選択",
     "presetSave": "新しいプリセットとして保存",
     "presetDelete": "現在のプリセットを削除",
     "presetNamePlaceholder": "プリセット名（例：映像字幕 / 技術文書）",
@@ -335,9 +363,12 @@
     "globalPrompts": "LLM プロンプト（グローバル）",
     "globalPromptsExtra": "すべての LLM サービスでこのプロンプトを共有します。サービスを切り替えてもリセットされません",
     "credentialsGroup": "認証情報",
-    "modelGroup": "モデル",
     "callParamsGroup": "呼び出しパラメータ",
-    "temperature": "サンプリング温度"
+    "temperature": "サンプリング温度",
+    "serviceConfigTab": "サービス設定",
+    "searchProviders": "プロバイダーを検索…",
+    "filterAll": "すべて",
+    "noMatchingProviders": "一致するプロバイダーがありません"
   },
   "tools": {
     "subtitleTranslator": {
@@ -355,28 +386,16 @@
       "metaDescription": "Markdown 翻訳、コード・LaTeX・リンク・Front Matter を保持、Hugo・Jekyll・Docusaurus 等に対応。",
       "faq": [
         {
-          "q": "おすすめの無料 Markdown 翻訳ツールは？",
-          "a": "MDTranslator は無料・オープンソースのブラウザ内 Markdown 翻訳ツール。原文はサーバーに送信されず、API キーはローカル localStorage のみに保存。Google 無料翻訳に加え、DeepSeek、Claude、GPT、Gemini、DeepL など 30+ エンジンに対応し、130+ 言語をカバー。コードブロック、LaTeX 数式、リンク URL、Front Matter を自動スキップし、翻訳後の手動修正なしで Hugo、Jekyll、Hexo、VitePress、Docusaurus に直接公開できます。"
-        },
-        {
           "q": "Markdown 文書を翻訳するとき、コードブロックや数式を保持するには？",
-          "a": "プレースホルダ保護戦略を使用：コードブロック（```フェンスコード```）、インラインコード（`code`）、LaTeX 数式（$...$、$$...$$）、リンク URL、画像パス、HTML/JSX タグを `<<<MULTILINE_CODE_x>>>`、`<<<HTML_x>>>` などのプレースホルダに置換して翻訳エンジンに送り、翻訳後にそのまま復元します。Front Matter はデフォルトでスキップ；「翻訳内容」の「frontmatter を翻訳」をオンにすれば一緒に処理可能。同じスイッチでコードブロック、LaTeX、リンクテキストを個別制御。技術ドキュメントの形式は完全に保持されます。"
-        },
-        {
-          "q": "技術ドキュメントの翻訳には機械翻訳と AI 翻訳のどちらが最適？",
-          "a": "技術コンテンツには AI 大規模言語モデルを強く推奨し、機械翻訳はクイックプレビュー用途のみ。AI 大規模言語モデルはコンテキスト内のライブラリ名・関数名・変数名を誤訳せずに認識——第一候補は Claude Sonnet（API ドキュメントの用語精度が最高）、DeepSeek もコストパフォーマンスが極めて高く（中国語技術ブログ翻訳の事実上の標準）、Gemini は 100 万 token コンテキストで本一冊規模の長文ドキュメントに最適。"
-        },
-        {
-          "q": "GitHub README や VitePress、Docusaurus のドキュメントサイト全体を翻訳するには？",
-          "a": "docs/ ディレクトリ全体を一括アップロードし、Front Matter の title・description フィールドは「frontmatterを翻訳」を有効にすると一緒に処理されます。slug と permalink フィールドは翻訳されません。コードブロック、コマンド例、API エンドポイントは自動的にスキップされ、コメントと説明文のみが翻訳されます。翻訳後はそのまま元のディレクトリに戻すだけで、フレームワークが i18n.locales 設定で多言語ルーティングを認識します。VitePress は zh/、en/ サブフォルダ、Docusaurus は i18n/{locale}/ 構造を使用します。"
-        },
-        {
-          "q": "GFM、MDX、Astro などの Markdown 方言に対応していますか？",
-          "a": "標準 CommonMark と GFM（GitHub Flavored Markdown）に完全対応：テーブル、タスクリスト、取り消し線、フェンスドコードブロックすべてサポート。MDX（JSX コンポーネント付き Markdown）と Astro Components ではコンポーネントタグはブロック単位でスキップされ、タグ内のプレーンテキスト属性（<Alert>この部分は翻訳される</Alert> など）は翻訳されますが、式属性（title={var}）はコードを壊さないようそのまま保持されます。Markdown 解析を完全にスキップしたい複雑な MDX の場合は、「フォーマット無視」スイッチをオンにしてプレーンテキストとして翻訳できます。"
+          "a": "プレースホルダ保護戦略を使用：コードブロック（```フェンスコード```）、インラインコード（`code`）、LaTeX 数式（$...$、$$...$$）、リンク URL、画像パス、HTML/JSX タグを `<<<MULTILINE_CODE_x>>>`、`<<<HTML_x>>>` などのプレースホルダに置換して翻訳エンジンに送り、翻訳後にそのまま復元します。Front Matter はデフォルトでスキップ；「翻訳内容」の「frontmatter を翻訳」をオンにすれば一緒に処理可能。同じスイッチでコードブロック、LaTeX、リンクテキストを個別制御。"
         },
         {
           "q": "技術ブログ記事を一括翻訳できるツールは？",
-          "a": "MDTranslator は複数の Markdown ファイルを一括アップロードしてワンクリック翻訳に対応。Front Matter メタデータも保持され、Hugo・Jekyll・Hexo などにそのままデプロイできます。"
+          "a": "複数の Markdown ファイルを選んで一括翻訳できます。YAML フロントマターは既定で保持されます。翻訳を有効にした場合は書き出す前にキーと値を確認してください。"
+        },
+        {
+          "q": "GFM、MDX、Astro などの Markdown 方言に対応していますか？",
+          "a": "標準 CommonMark と GFM（GitHub Flavored Markdown）準拠の `.md` / `.markdown` ファイルに完全対応しており、表・タスクリスト・取り消し線・フェンス付きコードブロックを利用できます。Markdown 内の簡易的な HTML / コンポーネントタグ（`<Alert>`、`</Alert>`、`<Alert title={var}>` など）はプレースホルダーとして保護し、タグ間の通常テキストを翻訳します。コードブロック外に `import`、`export`、埋め込み JS 式を含む `.mdx` や Astro ファイルは非対応です（コード部分も翻訳対象として送信され、「フォーマットを無視」を有効にしてもコードはプレーンテキストとして翻訳されます）。"
         },
         {
           "q": "翻訳したいのが Markdown ではなく字幕や JSON 設定ファイルの場合は？",
@@ -413,7 +432,7 @@
     },
     "dataBatch": {
       "title": "データ一括処理",
-      "description": "Excel 表データの一括重複削除・列抽出・テキスト結合、複数ルールを順次実行"
+      "description": "表のデータを貼り付けると、最初の2列を基準に重複を除き、3列目を抽出します。2列目が Approved の場合は、3列目も重複判定に使います。"
     },
     "textJoiner": {
       "title": "テキスト結合ツール",
@@ -453,7 +472,7 @@
     },
     "dataParserImgPrompt": {
       "title": "IMGPromptデータ生成",
-      "description": "IMGPrompt JSONデータを一括生成"
+      "description": "IMGPrompt JSON 語彙データの一括生成とプレビュー"
     },
     "textDiff": {
       "title": "テキスト差分",
@@ -483,7 +502,7 @@
     "title": "ToolsByAI | 無料で使えるAI翻訳＆データ処理ツール集",
     "description": "ToolsByAI、20 個の無料ツール：字幕・Markdown・JSON i18n 翻訳、テキストや JSON 一括処理。30+ AI エンジン。",
     "homeTitle": "ToolsByAI ツールセット",
-    "homeDescription": "20 ツール。多言語翻訳、テキスト処理、JSONデータ変換など、開発者とクリエイターの効率向上を支援。",
+    "homeDescription": "テキストやファイルをまとめて処理し、1行ずつ編集したり何度もコピーして貼り付けたりする手間を省けます。",
     "ogTitle": "ToolsByAI | 無料で使えるAI翻訳＆データ処理ツール集",
     "ogDescription": "ToolsByAI、20 個の無料ツール：字幕・Markdown・JSON i18n 翻訳、テキストや JSON 一括処理。30+ AI エンジン。"
   },
@@ -648,7 +667,6 @@
   },
   "NotFound": {
     "title": "ページが見つかりません",
-    "description": "アクセスしたページは存在しないか移動されました。",
-    "goHome": "ホームへ戻る"
+    "description": "アクセスしたページは存在しないか移動されました。"
   }
 }

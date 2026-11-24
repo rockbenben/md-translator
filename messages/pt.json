@@ -15,7 +15,7 @@
     "presetEmptyHint": "Nenhum glossário ainda — clique em + para criar",
     "presetNew": "Novo glossário",
     "presetRename": "Renomear",
-    "presetDelete": "Excluir",
+    "presetDelete": "Excluir glossário",
     "presetDeleteConfirm": "Excluir este glossário?",
     "presetNamePlaceholder": "Nome do glossário (ex.: uma série)",
     "edit": "Editar termos",
@@ -50,14 +50,27 @@
     "ignoredSourceLangCodes": "Códigos de idioma de destino idênticos ao idioma de origem ignorados: {codes}",
     "partialExportFailed": "Falha ao exportar alguns idiomas: {items}",
     "userGuide": "Guia do Usuário",
-    "apiKeyPrivacy": "Salva apenas neste navegador; nunca sincronizada com um servidor.",
+    "apiKeyPrivacy": "A chave é salva neste navegador e enviada ao serviço escolhido. Se houver um proxy integrado ou personalizado, ele também recebe a chave e o texto.",
     "dragAndDropText": "Clique ou arraste um arquivo aqui para enviar",
+    "dropFilesHere": "Solte os arquivos aqui",
+    "uploadFile": "Enviar",
     "supportedFormats": "Formatos suportados:",
+    "unsupportedFileFormat": "Formato de arquivo não suportado: {files} (suportados: {formats})",
     "configuration": "Configuração",
     "operation": "Operação",
     "optional": "Opcional",
     "pleaseWait": "Por favor, aguarde...",
-    "pasteUploadContent": "Ou digite/cole o texto aqui",
+    "batchProcessing": "Processando {current}/{total}: {fileName}",
+    "batchResult": "Processamento em lote concluído. Foram gerados {exported} de {total} arquivos.",
+    "browserDownloadRequested": "Enviado ao navegador para download: {fileName}",
+    "emptyResult": "Processamento concluído. O resultado está vazio.",
+    "loadExample": "Carregar Exemplo",
+    "fileEncoding": "Codificação do arquivo",
+    "resetDefaults": "Restaurar Padrões",
+    "selectPreset": "Selecionar predefinição",
+    "lineCount": "{count} linhas",
+    "apiKey": "Chave de API",
+    "pasteUploadContent": "Digite ou cole texto, ou arraste e solte arquivos aqui",
     "example": "Exemplo",
     "sourceLanguage": "Idioma de Origem",
     "targetLanguage": "Idioma de Destino",
@@ -113,7 +126,7 @@
     "sameLanguageTarget": "Idiomas de origem e destino iguais; destino ajustado automaticamente para",
     "sameLanguageSource": "Idiomas de origem e destino iguais; origem ajustada automaticamente para",
     "enterApiKey": "Insira a chave API ou mude para API Gratuita.",
-    "enterApiUrl": "Por favor, configure a URL da API em \"Mais configurações do provedor\".",
+    "enterApiUrl": "Por favor, configure a URL da API em \"Configurações do serviço de tradução\".",
     "serviceUnavailable": "{service} está temporariamente inacessível — verifique a rede e o endereço do serviço, tente novamente mais tarde ou mude para outro serviço de tradução.",
     "serviceUnavailableSwitched": "{service} está temporariamente inacessível — mudamos automaticamente para {fallback}. Verifique o serviço original e, se estiver tudo certo, selecione-o novamente em Configurações.",
     "noFileUploaded": "Por favor, envie um arquivo primeiro.",
@@ -121,13 +134,15 @@
     "noSourceText": "Por favor, insira ou cole o texto.",
     "textExtracted": "Texto extraído, ",
     "sourceArea": "Área de Entrada",
-    "resultArea": "Área de Resultado",
     "translationMode": "Modo de Tradução",
     "textProcessed": "Processamento Concluído",
     "updateCount": "Entradas atualizadas",
     "startProcess": "Iniciar",
     "result": "Resultado",
     "exportSettingTooltip": "Exportar configuração para arquivo",
+    "exportSettingsShare": "Exportar configurações para compartilhar",
+    "exportSettingsBackup": "Backup com credenciais",
+    "exportSettingsBackupWarning": "Este arquivo contém chaves de API e configurações de conexão em texto simples. Mantenha-o privado.",
     "importSettingTooltip": "Importar configuração de arquivo",
     "exportSettingSuccess": "Configurações exportadas",
     "exportSettingError": "Falha ao exportar, tente novamente",
@@ -178,7 +193,7 @@
     "apiStatusFailed": "Falha na conexão",
     "apiStatusTimeout": "Tempo de conexão esgotado",
     "testConnection": "Testar conexão",
-    "moreProviderSettings": "Mais configurações do provedor",
+    "translationServiceSettings": "Configurações do serviço de tradução",
     "format": "Formatar",
     "formatTooltip": "Formatar: remover linhas vazias e espaços no início/fim",
     "resultToSource": "Resultado ➔ Original",
@@ -221,14 +236,12 @@
     "errorHint429": "Limite de requisições excedido, tente novamente mais tarde",
     "errorHint456": "Cota de tradução esgotada neste período",
     "errorHint5xx": "Erro do servidor, tente novamente mais tarde",
-    "errorHintRelay": "Erro de rede (possivelmente CORS) — ative o \"Relay da API\" em \"Mais configurações do provedor\"",
-    "errorHintRelay403": "A API retornou 403 Forbidden — ative o \"Relay da API\" em \"Mais configurações do provedor\"",
+    "errorHintRelay": "Erro de rede (possivelmente CORS) — ative o \"Relay da API\" em \"Configurações do serviço de tradução\"",
+    "errorHintRelay403": "A API retornou 403 Forbidden — ative o \"Relay da API\" em \"Configurações do serviço de tradução\"",
     "errorHintCors": "Não foi possível acessar este endereço — verifique o endereço e se o serviço permite requisições de origem cruzada (CORS). Gateways auto-hospedados e modelos locais precisam habilitar isso, ou use o seu próprio Relay da API",
     "errorHintGeminiKey": "Não foi possível conectar ao Gemini: verifique primeiro sua rede (algumas redes não alcançam diretamente os serviços do Google). Se a rede estiver bem, desde 19/06/2026 o Google rejeita chaves de API sem restrições — gere novamente sua chave no AI Studio (restrita por padrão) ou adicione uma restrição de Gemini API à chave antiga no Console do Google Cloud",
     "rateLimitCooldown": "Limite de requisições atingido — pausando brevemente, repetiremos automaticamente",
     "faqHeading": "Perguntas frequentes",
-    "homeIndexEyebrow": "Índice",
-    "homeCategoryEyebrow": "{n} categorias",
     "openNavigation": "Abrir navegação",
     "goHome": "Ir para a página inicial",
     "primaryNav": "Navegação principal",
@@ -240,7 +253,24 @@
     "selectLanguage": "Selecionar idioma",
     "noMatchFound": "Nenhum resultado",
     "backToTop": "Voltar ao topo",
-    "exportOptions": "Opções de exportação"
+    "exportOptions": "Opções de exportação",
+    "searchToolsPlaceholder": "Pesquisar ferramentas ou formatos (SRT, Markdown, JSON)...",
+    "quickJump": "Acesso rápido",
+    "recentTools": "Usadas recentemente",
+    "pinnedTools": "Fixadas",
+    "pinTool": "Fixar ferramenta",
+    "unpinTool": "Desafixar ferramenta",
+    "featuredTranslation": "Tradução com IA",
+    "trustOpenSource": "Gratuito e código aberto",
+    "trustLocalFirst": "Processamento local no navegador",
+    "trustMultiEngine": "30+ mecanismos de IA",
+    "footerTagline": "Gratuito e código aberto · Processamento local no seu navegador",
+    "commandPaletteHint": "↑↓ Navegar · Enter Abrir · Esc Fechar",
+    "progressProbing": "Verificando conexão…",
+    "progressRateLimited": "Limite atingido, pausando…",
+    "resumeTranslation": "Retomar tradução",
+    "retranslate": "Traduzir novamente",
+    "batchFilesExported": "{count} arquivos exportados"
   },
   "MDTranslator": {
     "clientDescription": "Envie arquivos Markdown ou cole texto. Preserva inteligentemente formato, código e fórmulas. Tradução em um clique para vários idiomas.",
@@ -267,7 +297,6 @@
     "resetCache": "Limpar Cache",
     "resetCacheSuccess": "Cache de tradução limpo",
     "resetCacheFail": "Falha ao limpar o cache de tradução",
-    "resetConfig": "Restaurar Padrões",
     "testConfig": "Testar API",
     "testConfigTooltip": "Verificar configuração de API atual",
     "testConfigSuccess": "Config API Válida",
@@ -303,7 +332,7 @@
     "delayTime": "Atraso",
     "delayTimeExtra": "Tempo de espera entre requisições consecutivas. Aumente se você é limitado com frequência",
     "useRelay": "Relay da API",
-    "useRelayTooltip": "Ative o relay de API se encontrar erros de CORS ou 403. As requisições passam pelo relay a caminho do provedor; ele apenas encaminha, sem armazenar nada.",
+    "useRelayTooltip": "Quando ativada, a solicitação de tradução passa pelo proxy antes de chegar ao provedor.",
     "useRelayCustomUrl": "Endpoint personalizado em uso: o relay público integrado só encaminha endereços que ele declara, portanto este endereço nunca é enviado para lá — as solicitações vão diretas. Para passar por um relay, ative o interruptor e insira abaixo o endereço do seu próprio relay.",
     "useRelayLocalOnly": "Endereço local ou de rede privada: somente esta máquina o alcança, um relay não chega até ele — a opção não tem efeito neste endpoint.",
     "relayBase": "Endereço do relay",
@@ -312,7 +341,6 @@
     "reasoningEffort": "Esforço de raciocínio",
     "reasoningEffortExtra": "Off desativa o pensamento (padrão); ativá-lo geralmente é mais preciso, mas mais lento e consome mais tokens. Modelos personalizados também oferecem Auto = seguir o padrão integrado do modelo (use apenas se Off causar erro de API).",
     "reasoningEffortNoOff": "Este provedor não permite desativar o raciocínio: Min envia o nível mais baixo, que continua raciocinando e sendo cobrado. Níveis mais altos costumam ser mais precisos, porém mais lentos e caros. Modelos personalizados também oferecem Auto = seguir o padrão do próprio modelo.",
-    "presetSelect": "Selecionar predefinição",
     "presetSave": "Salvar como nova predefinição",
     "presetDelete": "Excluir predefinição atual",
     "presetNamePlaceholder": "Nome da predefinição (ex.: Legendas / Documentação técnica)",
@@ -335,9 +363,12 @@
     "globalPrompts": "Prompts LLM (globais)",
     "globalPromptsExtra": "Todos os serviços LLM compartilham esses prompts; alternar de serviço não os redefinirá",
     "credentialsGroup": "Credenciais",
-    "modelGroup": "Modelo",
     "callParamsGroup": "Parâmetros de chamada",
-    "temperature": "Temperatura"
+    "temperature": "Temperatura",
+    "serviceConfigTab": "Config. do serviço",
+    "searchProviders": "Buscar provedores...",
+    "filterAll": "Todos",
+    "noMatchingProviders": "Nenhum provedor encontrado"
   },
   "tools": {
     "subtitleTranslator": {
@@ -355,28 +386,16 @@
       "metaDescription": "Tradutor Markdown que preserva blocos de código, LaTeX, links e Front Matter. 30+ motores IA: DeepSeek, Claude, GPT. Hugo, Jekyll.",
       "faq": [
         {
-          "q": "Qual ferramenta gratuita de tradução de Markdown funciona melhor?",
-          "a": "MDTranslator é um tradutor de Markdown gratuito, de código aberto e do lado do navegador: a fonte nunca sai da sua máquina, a chave API permanece em localStorage. Suporta o Google Translate gratuito, além de DeepSeek, Claude, GPT, Gemini, DeepL — 30+ motores no total, cobrindo 130+ idiomas alvo. Pula automaticamente blocos de código, fórmulas LaTeX, URLs e Front Matter, você pode publicar direto para Hugo, Jekyll, Hexo, VitePress ou Docusaurus sem reparo manual."
-        },
-        {
           "q": "Como preservar blocos de código e fórmulas ao traduzir Markdown?",
-          "a": "A ferramenta usa uma estratégia de proteção por placeholders: blocos de código (```código cercado```), código inline (`code`), fórmulas LaTeX ($...$, $$...$$), URLs, caminhos de imagem e tags HTML/JSX são substituídos por `<<<MULTILINE_CODE_x>>>`, `<<<HTML_x>>>` etc. antes do envio ao tradutor, depois restaurados literalmente. O Front Matter é pulado por padrão; ative «Traduzir Frontmatter» para incluí-lo. Interruptores separados controlam blocos de código, LaTeX e texto de link. Docs técnicos saem com formato perfeito, sem reparo manual."
-        },
-        {
-          "q": "Documentação técnica: tradução automática ou tradução IA/LLM? Qual é a melhor opção?",
-          "a": "IA/LLM é fortemente recomendada para conteúdo técnico; tradução automática só serve para pré-visualizações rápidas. Modelos IA/LLM reconhecem nomes de bibliotecas, funções e variáveis no contexto sem traduzi-los errado — Claude Sonnet lidera em precisão terminológica para documentação de API, DeepSeek oferece excelente custo-benefício (padrão de facto para blogs técnicos chineses), Gemini encaixa em documentação do tamanho de um livro (contexto de 1M tokens). Tradução automática (Google grátis, DeepL) só serve para pré-visualizações rápidas: documentos Markdown longos são truncados e termos técnicos costumam ser traduzidos errado como palavras do dia a dia. As configurações do motor podem ser compartilhadas com [Tradutor de Legendas](../subtitle-translator) e [Tradutor JSON](../json-translate)."
-        },
-        {
-          "q": "Como traduzir um README do GitHub ou um site inteiro VitePress / Docusaurus?",
-          "a": "Faça upload em lote do seu diretório docs/. Campos do Front Matter como title e description podem ser traduzidos ativando 'Traduzir frontmatter'; campos slug e permalink são preservados. Blocos de código, exemplos de CLI e endpoints de API são pulados automaticamente — só comentários e prosa são traduzidos. Coloque os arquivos traduzidos de volta no diretório original e o framework os reconhecerá via sua configuração i18n.locales. VitePress usa subpastas zh/, en/; Docusaurus usa a estrutura i18n/{locale}/."
-        },
-        {
-          "q": "Suporta GFM, MDX e os dialetos de Markdown do Astro?",
-          "a": "Suporte completo a CommonMark padrão e GFM (GitHub Flavored Markdown), incluindo tabelas, listas de tarefas, tachado e blocos de código cercados. Para MDX (Markdown com componentes JSX) e Astro Components: as tags de componente (como `<Alert>`, `</Alert>` ou `<Alert title={var}>` com atributos) são protegidas como placeholders de bloco inteiro e ficam fora da tradução, enquanto o texto puro entre as tags é traduzido normalmente (p. ex. `<Alert>este trecho é traduzido</Alert>`). Para MDX complexo em que você queira ignorar totalmente a formatação, ative o interruptor «Ignorar formatação» em «Modo de formato» para traduzir como texto puro."
+          "a": "A ferramenta usa uma estratégia de proteção por placeholders: blocos de código (```código cercado```), código inline (`code`), fórmulas LaTeX ($...$, $$...$$), URLs, caminhos de imagem e tags HTML/JSX são substituídos por `<<<MULTILINE_CODE_x>>>`, `<<<HTML_x>>>` etc. antes do envio ao tradutor, depois restaurados literalmente. O Front Matter é pulado por padrão; ative «Traduzir Frontmatter» para incluí-lo. Interruptores separados controlam blocos de código, LaTeX e texto de link."
         },
         {
           "q": "Qual ferramenta traduz posts técnicos em lote?",
-          "a": "O MDTranslator suporta upload em lote de arquivos Markdown com tradução em um clique, preservando metadados Front Matter."
+          "a": "Selecione vários arquivos Markdown para traduzi-los juntos. O Front Matter em YAML é preservado por padrão. Se você ativar sua tradução, confira as chaves e os valores antes de exportar."
+        },
+        {
+          "q": "Suporta GFM, MDX e os dialetos de Markdown do Astro?",
+          "a": "Suporte completo a arquivos `.md` e `.markdown` seguindo CommonMark e GFM (GitHub Flavored Markdown), incluindo tabelas, listas de tarefas, texto riscado e blocos de código cercados. Em Markdown, tags HTML ou de componentes simples (como `<Alert>`, `</Alert>`, `<Alert title={var}>`) são mantidas como marcadores enquanto o texto entre elas é traduzido. Arquivos `.mdx` e Astro com `import`, `export` ou expressões JS incorporadas fora de blocos de código não são suportados — o código seria enviado para tradução, e ativar «Ignorar Formatação» também traduz o código como texto simples."
         },
         {
           "q": "E se eu precisar traduzir legendas ou arquivos de configuração JSON em vez de Markdown?",
@@ -413,7 +432,7 @@
     },
     "dataBatch": {
       "title": "Processador de dados em lote",
-      "description": "Processamento em lote de dados Excel — deduplicação, extração de colunas, fusão, regras encadeadas"
+      "description": "Cole os dados de uma tabela para remover duplicatas com base nas duas primeiras colunas e extrair a terceira. Se a segunda coluna contiver Approved, a terceira também entra na comparação para remover duplicatas."
     },
     "textJoiner": {
       "title": "Unificador de Texto",
@@ -483,7 +502,7 @@
     "title": "ToolsByAI - Ferramentas de IA e Dados para Desenvolvedores",
     "description": "ToolsByAI: 20 ferramentas open source grátis para tradução de legendas, Markdown, JSON i18n e processamento em lote. 30+ motores IA.",
     "homeTitle": "Suíte ToolsByAI",
-    "homeDescription": "20 ferramentas para tradução, texto, JSON e conversão de dados. Impulsione a eficiência de desenvolvedores e criadores.",
+    "homeDescription": "Processe textos e arquivos em lote e poupe o tempo de editar linha por linha e repetir o mesmo copiar e colar.",
     "ogTitle": "ToolsByAI - Ferramentas de IA e Dados para Desenvolvedores",
     "ogDescription": "ToolsByAI: 20 ferramentas open source grátis para tradução de legendas, Markdown, JSON i18n e processamento em lote. 30+ motores IA."
   },
@@ -648,7 +667,6 @@
   },
   "NotFound": {
     "title": "Página não encontrada",
-    "description": "A página que você visitou não existe ou foi movida.",
-    "goHome": "Voltar à página inicial"
+    "description": "A página que você visitou não existe ou foi movida."
   }
 }
