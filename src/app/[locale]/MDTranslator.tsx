@@ -29,6 +29,7 @@ import ContextTranslationBlock from "@/app/components/ContextTranslationBlock";
 import { useTranslationContext } from "@/app/components/TranslationContext";
 import StatsFooter from "@/app/components/StatsFooter";
 import TranslationProgressStrip from "@/app/components/TranslationProgressStrip";
+import { createTranslationHistoryRecorder } from "@/app/lib/storage/translationHistory";
 import AdvancedTranslationSettings from "@/app/components/AdvancedTranslationSettings";
 import TranslateFailurePanel from "@/app/components/TranslateFailurePanel";
 
@@ -197,6 +198,7 @@ const MDTranslator = () => {
     }
 
     const fileName = fileNameSet || multipleFiles[0]?.name || "markdown.md";
+    const captureHistory = createTranslationHistoryRecorder("markdown", sourceText);
     // 预览语言:常规跑 = 本轮第一个语言(旧行为);多语言 scoped 重试 = 保持
     // 当前预览的语言 —— 仅当它也在重试范围内时刷新,否则不动预览。不加这条,
     // 重试会把用户正在看的 targetLangs[0](现在是第一个【失败】语言)静默
@@ -214,6 +216,7 @@ const MDTranslator = () => {
       // 取消刹车:translateBatch 的入口守卫本来也会把后续语言逐个抛掉(级联标记
       // → 下面 catch 静默 continue),在这里刹住只是不做那 N 次空转。
       if (isCancelRequested()) break;
+      const history = captureHistory();
       let translatedTextWithPlaceholders = "";
       try {
         if (parsed) {
@@ -224,7 +227,7 @@ const MDTranslator = () => {
 
           // 第二步：一次性翻译所有片段（translateBatch 内部已有 pLimit 并发控制）
           const softFilled = new Set<number>();
-          const translatedTexts = await translateBatch(textsToTranslate, translationMethod, currentTargetLang, fileIndex, totalFiles, undefined, { lineNumbers: textLineNumbers, fileName, collectSoftFilled: softFilled });
+          const translatedTexts = await translateBatch(textsToTranslate, translationMethod, currentTargetLang, fileIndex, totalFiles, undefined, { lineNumbers: textLineNumbers, fileName, collectSoftFilled: softFilled, onTiming: history.onTiming });
 
           // 第三步：逐片段清理 removeChars(软填片段原样保留),再回填
           // removeChars 必须在占位符还原【之前】应用,且跳过占位符 token 本身
@@ -245,10 +248,12 @@ const MDTranslator = () => {
           // If context mode is enabled, use context-aware translation with markdown type
           // (lines 就是完整物理行数组,行号走 i+1 默认值,只需带上文件名)
           const rawSoftFilled = new Set<number>();
-          const translatedLines = await translateBatch(lines, translationMethod, currentTargetLang, fileIndex, totalFiles, contextAware ? "markdown" : undefined, { fileName, collectSoftFilled: rawSoftFilled });
+          const translatedLines = await translateBatch(lines, translationMethod, currentTargetLang, fileIndex, totalFiles, contextAware ? "markdown" : undefined, { fileName, collectSoftFilled: rawSoftFilled, onTiming: history.onTiming });
           // raw 模式下 1:1 对应,软填行逐行跳过。
           translatedTextWithPlaceholders = mapSkippingSoftFilled(translatedLines, rawSoftFilled, applyRemoveChars).join("\n");
         }
+
+        history.enqueue(translatedTextWithPlaceholders);
 
         // Create language-specific file name for download
         const langLabel = currentTargetLang;

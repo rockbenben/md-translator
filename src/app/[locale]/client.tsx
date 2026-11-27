@@ -8,6 +8,7 @@ import { TranslationProvider } from "@/app/components/TranslationContext";
 import { getDocUrl } from "@/app/utils";
 import ToolPage from "@/app/components/styled/ToolPage";
 import ApiSettingsDrawer from "@/app/components/ApiSettingsDrawer";
+import TranslationHistory from "@/app/components/TranslationHistory";
 
 const ClientPage = () => {
   const tMarkdown = useTranslations("MDTranslator");
@@ -16,7 +17,7 @@ const ClientPage = () => {
 
   return (
     <TranslationProvider>
-      <ToolPage showExportFolder icon={<FileMarkdownOutlined />} toolKey="mdTranslator" description={tMarkdown("clientDescription")} guideUrl={userGuideUrl}>
+      <ToolPage showExportFolder icon={<FileMarkdownOutlined />} toolKey="mdTranslator" description={tMarkdown("clientDescription")} guideUrl={userGuideUrl} extra={<TranslationHistory tool="markdown" />}>
         <MDTranslator />
       </ToolPage>
       <ApiSettingsDrawer />
