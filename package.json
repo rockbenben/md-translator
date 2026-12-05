@@ -1,6 +1,6 @@
 {
   "name": "md-translator",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "license": "MIT",
   "scripts": {
     "predev": "tsx scripts/genAntdCss.mjs",
