@@ -33,7 +33,8 @@ import { useLocalStorage } from "@/app/hooks/useLocalStorage";
 import { useTextStats } from "@/app/hooks/useTextStats";
 import { useExportFilename } from "@/app/hooks/useExportFilename";
 import { useRevealResult } from "@/app/hooks/useRevealResult";
-import { estimateZipBytes, finalizeBatchZip, zipEntriesBytes, checkZipSize, type ZipEntry } from "@/app/hooks/translation/batchZip";
+import { exportTranslationFiles } from "@/app/hooks/translation/exportTranslationFiles";
+import { estimateZipBytes, finalizeBatchZip, checkZipSize, type ZipEntry } from "@/app/hooks/translation/batchZip";
 
 import { splitTextIntoLines, downloadFile, getFileTypePresetConfig, joinLanguageCount } from "@/app/utils";
 import { MARKDOWN_DEFAULTS, filterMarkdownLines, PLACEHOLDER_REPLACE_REGEX, restorePlaceholders, splitMarkdownSegments, mergeMarkdownSegments, applyRemoveCharsToMarkdown, applyRemoveCharsToSegments } from "@/app/lib/translation/formats/markdown";
@@ -547,48 +548,14 @@ const MDTranslator = () => {
     if (availableResultLangs.length === 0) return;
     const uploadFileName = multipleFiles[0]?.name || "markdown.md";
     const entries = availableResultLangs.map((lang) => ({
-      lang,
+      label: targetOptions.find((option) => option.value === lang)?.label ?? lang,
       name: generateFileName(uploadFileName, lang, undefined, multiLanguageMode),
       content: editedByLang[lang] ?? resultsByLang[lang]?.text ?? "",
     }));
-
-    const zipWanted = zipMultiLanguage && entries.length > 1;
-    if (zipWanted && checkZipSize(zipEntriesBytes(entries))) {
-      const written = await finalizeBatchZip({
-        entries,
-        sourceFileName: uploadFileName,
-        isRetry: false,
-        hasFailures: false,
-        t,
-        tTranslation,
-        message,
-      });
-      if (written) return;
-    }
-
-    const exportedFiles: string[] = [];
-    const failedEntries: typeof entries = [];
-    for (const entry of entries) {
-      try {
-        const written = await downloadFile(entry.content, entry.name);
-        exportedFiles.push(written.fileName);
-      } catch (error) {
-        console.error("Export failed:", error);
-        failedEntries.push(entry);
-      }
-    }
-
-    if (exportedFiles.length === 0) {
-      message.error(failedEntries.map(({ name }) => t("exportFailed", { fileName: name })).join(" · "), 10);
-      return;
-    }
-    const summary = `${tTranslation("batchFilesExported", { count: exportedFiles.length })} · ${exportedFiles.join(", ")}`;
-    if (failedEntries.length > 0) {
-      const items = failedEntries.map(({ lang }) => targetOptions.find((option) => option.value === lang)?.label ?? lang).join(", ");
-      message.warning(`${summary} · ${tTranslation("partialExportFailed", { items })}`, 10);
-    } else {
-      message.success(summary, 10);
-    }
+    await exportTranslationFiles({
+      entries, zip: zipMultiLanguage, sourceFileName: uploadFileName,
+      hasFailures: hadRunFailures(), t, tTranslation, message,
+    });
   };
 
   const handleExtractText = () => {
