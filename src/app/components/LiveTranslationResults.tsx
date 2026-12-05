@@ -6,20 +6,37 @@ import { ArrowDownOutlined, DownOutlined, UpOutlined } from "@ant-design/icons";
 import { useTranslations } from "next-intl";
 import { useLocalStorage } from "@/app/hooks/useLocalStorage";
 import type { LiveLine, LiveLinesStore } from "@/app/hooks/useTranslationProgress";
-import styles from "./mdTranslator.module.css";
+import styles from "./liveTranslationResults.module.css";
 
 const { Text } = Typography;
 
-interface MarkdownLiveStreamProps {
+interface LiveTranslationResultsProps {
+  /**
+   * 实时行的外部 store。传 store 而不是数组:数组要经 TranslationContext 下来,
+   * 而那个 context 的 value 每次渲染都是新对象 —— 10 次/秒的 flush 会把整棵
+   * 工具树跟着重渲染。订阅只发生在本组件内。
+   */
   store: LiveLinesStore;
+  /**
+   * 本轮【已处理】的行数(进度条的 current)。用来区分两种"面板还是空的":
+   * 一行都没处理过 = 还在等第一行;处理过却一行都没成功 = 整轮都在失败。
+   */
   processedCount: number;
-  embedded?: boolean;
+  storageKey: string;
+  waitingLabel: string;
+  noneSucceededLabel: string;
 }
 
+/** 单行 —— memo 化:LiveLine 对象在 Map 里身份稳定(只有重发/标失败才换新), */
+/** 所以窗口滚动时未变的行整片跳过 re-render,不必为此引入虚拟列表。 */
 const LiveRow = memo(({ line, notTranslatedLabel }: { line: LiveLine; notTranslatedLabel: string }) => {
   const { token } = theme.useToken();
   return (
     <div className={styles.liveRow}>
+      {/* ⚠ 显示物理源行号(line.line),不是批内序数。正下方的失败面板报的
+          就是物理行号,两者同为等宽 #N 样式 —— 各报一套坐标的话,用户
+          照着这里跳到"第 12 行"会落在时间轴上。缺映射时(独立值模式)才
+          回落到序数。 */}
       <span
         dir="ltr"
         className={`${styles.liveLineNo} font-mono`}
@@ -29,6 +46,8 @@ const LiveRow = memo(({ line, notTranslatedLabel }: { line: LiveLine; notTransla
       <span dir="auto" className={styles.liveOriginal}>
         {line.original}
       </span>
+      {/* 失败行【不】再渲染一行译文:那一行只能是原文的副本(软填约定),
+          上下两行一模一样看起来像渲染坏了。琥珀的「未译出」已经说清了。 */}
       <span className={styles.liveTranslationCell}>
         {line.failed ? (
           <Tag color="warning" style={{ margin: 0, fontSize: 11 }}>
@@ -46,20 +65,21 @@ const LiveRow = memo(({ line, notTranslatedLabel }: { line: LiveLine; notTransla
 LiveRow.displayName = "LiveRow";
 
 /**
- * Subscribes to the live translation store only while expanded so collapsed state
- * avoids background re-renders; clears pause state on unmount.
+ * 展开态子组件：仅在用户展开时挂载并订阅 store。
+ * 收起后直接卸载，不占用任何 useSyncExternalStore 订阅，切换目标语言
+ * 调用 clearLiveLines() 时也不会在后台重渲染计数徽章；同时通过 unmount
+ * 清理保证在上滚冻结时收起不会把 livePausedRef 遗留在 true。
  */
 const LiveStreamExpanded = ({
   store,
   processedCount,
   onCollapse,
-}: {
-  store: LiveLinesStore;
-  processedCount: number;
+  waitingLabel,
+  noneSucceededLabel,
+}: Pick<LiveTranslationResultsProps, "store" | "processedCount" | "waitingLabel" | "noneSucceededLabel"> & {
   onCollapse: () => void;
 }) => {
   const lines = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
-  const t = useTranslations("MDTranslator");
   const tLive = useTranslations("translation");
   const { token } = theme.useToken();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -100,12 +120,13 @@ const LiveStreamExpanded = ({
     store.setPaused(false);
   };
 
+  // 冻结期间 lines 的身份不变 → 本 effect 不会跑 → 滚动条不动。
   useEffect(() => {
     const el = containerRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [lines]);
 
-  const emptyHint = lines.length > 0 ? null : processedCount > 0 ? t("liveNoneSucceeded") : t("liveWaiting");
+  const emptyHint = lines.length > 0 ? null : processedCount > 0 ? noneSucceededLabel : waitingLabel;
 
   return (
     <>
@@ -158,6 +179,7 @@ const LiveStreamExpanded = ({
           <div className={styles.liveJumpFloat}>
             <Button
               size="small"
+              shape="round"
               icon={<ArrowDownOutlined aria-hidden />}
               onClick={jumpToLatest}
               className={styles.liveJumpPill}>
@@ -171,16 +193,19 @@ const LiveStreamExpanded = ({
 };
 
 /**
- * Live per-segment translation stream embedded in TranslationProgressStrip.
+ * 实时翻译结果流 —— 与进度条并行的第二通道:每一行定稿立即出现在这里,
+ * 不等整批结束。只读对照面板(行号 | 原文 | 译文),支持折叠收起与上滚冻结。
  */
-const MarkdownLiveStream = ({ store, processedCount, embedded = true }: MarkdownLiveStreamProps) => {
+const LiveTranslationResults = ({ storageKey, ...streamProps }: LiveTranslationResultsProps) => {
   const tLive = useTranslations("translation");
   const { token } = theme.useToken();
-  const [expanded, setExpanded] = useLocalStorage<boolean>("md-translator-liveExpanded", true);
+  const [expanded, setExpanded] = useLocalStorage<boolean>(storageKey, true);
 
-  if (!expanded) {
-    return (
-      <div className={embedded ? undefined : styles.outputCard}>
+  return (
+    <div>
+      {expanded ? (
+        <LiveStreamExpanded {...streamProps} onCollapse={() => setExpanded(false)} />
+      ) : (
         <div className={styles.liveHeader}>
           <span className={styles.liveHeaderLeft}>
             <Text strong style={{ fontSize: 12.5 }}>
@@ -197,15 +222,9 @@ const MarkdownLiveStream = ({ store, processedCount, embedded = true }: Markdown
             {tLive("liveExpand")}
           </Button>
         </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className={embedded ? undefined : styles.outputCard}>
-      <LiveStreamExpanded store={store} processedCount={processedCount} onCollapse={() => setExpanded(false)} />
+      )}
     </div>
   );
 };
 
-export default MarkdownLiveStream;
+export default LiveTranslationResults;

@@ -1,5 +1,6 @@
 "use client";
 
+import { mergeReviewedMarkdown } from "./mergeReviewedMarkdown";
 import React, { useDeferredValue, useMemo, useRef, useState } from "react";
 import { Card, Button, Typography, Form, Space, App, Tooltip, Spin, Switch, Collapse, Segmented, Input, Tag, theme } from "antd";
 import {
@@ -32,7 +33,7 @@ import { useLocalStorage } from "@/app/hooks/useLocalStorage";
 import { useTextStats } from "@/app/hooks/useTextStats";
 import { useExportFilename } from "@/app/hooks/useExportFilename";
 import { useRevealResult } from "@/app/hooks/useRevealResult";
-import { estimateZipBytes, finalizeBatchZip, ZIP_MAX_ESTIMATED_BYTES, type ZipEntry } from "@/app/hooks/translation/batchZip";
+import { estimateZipBytes, finalizeBatchZip, zipEntriesBytes, checkZipSize, type ZipEntry } from "@/app/hooks/translation/batchZip";
 
 import { splitTextIntoLines, downloadFile, getFileTypePresetConfig, joinLanguageCount } from "@/app/utils";
 import { MARKDOWN_DEFAULTS, filterMarkdownLines, PLACEHOLDER_REPLACE_REGEX, restorePlaceholders, splitMarkdownSegments, mergeMarkdownSegments, applyRemoveCharsToMarkdown, applyRemoveCharsToSegments } from "@/app/lib/translation/formats/markdown";
@@ -55,7 +56,7 @@ import { useFileExport } from "@/app/hooks/useFileExport";
 import { useLockExportFolder } from "@/app/components/ExportFolder";
 
 import MarkdownPreview from "./MarkdownPreview";
-import MarkdownLiveStream from "./MarkdownLiveStream";
+import LiveTranslationResults from "@/app/components/LiveTranslationResults";
 import { inspectMarkdownSource } from "./markdownInspector";
 import styles from "./mdTranslator.module.css";
 
@@ -68,7 +69,7 @@ const uploadFileTypes = getFileTypePresetConfig("markdownText");
 type SavedOutputView = "preview" | "compare" | "source";
 type OutputView = SavedOutputView | "extracted";
 type CompareMode = "rendered" | "raw";
-type MarkdownResult = { text: string; sourceText: string };
+type MarkdownResult = { text: string; sourceText: string; scope: string; completedLines?: (string | undefined)[] };
 
 const MDTranslator = () => {
   const tMarkdown = useTranslations("MDTranslator");
@@ -384,19 +385,9 @@ const MDTranslator = () => {
     // 默认逐文件落盘；ZIP 只在多语言且显式开启时生效，按源大小×语种数预先
     // 判断装不装得下 —— 跑完十分钟才发现装不下，缓存也救不回那段等待。
     const zipWanted = zipMultiLanguage && multiLanguageMode && targetLangs.length > 1;
-    const estimatedZipBytes = zipWanted ? estimateZipBytes(sourceText, targetLangs.length, "markdown") : 0;
-    const zipActive = zipWanted && estimatedZipBytes <= ZIP_MAX_ESTIMATED_BYTES;
+    const zipActive = zipWanted && checkZipSize(estimateZipBytes(sourceText, targetLangs.length, "markdown"), { message, tTranslation });
     const zipEntries: ZipEntry[] = [];
     const zipLangs: string[] = [];
-    if (zipWanted && !zipActive) {
-      message.warning(
-        tTranslation("zipTooLarge", {
-          size: Math.ceil(estimatedZipBytes / (1024 * 1024)),
-          limit: Math.ceil(ZIP_MAX_ESTIMATED_BYTES / (1024 * 1024)),
-        }),
-        10,
-      );
-    }
 
     const fileName = fileNameSet || multipleFiles[0]?.name || "markdown.md";
     const captureHistory = createTranslationHistoryRecorder("markdown", sourceText);
@@ -423,28 +414,33 @@ const MDTranslator = () => {
       const history = captureHistory();
       let translatedTextWithPlaceholders = "";
       try {
+        const scope = JSON.stringify([effectiveRawMode, contextAwareActive, mdOptions]);
+        const previous = isSingleFileRun && isScopedRetry() ? resultsByLang[currentTargetLang] : undefined;
+        const completed = previous?.scope === scope ? previous.completedLines : undefined;
+        const softFilled = new Set<number>();
+        let translatedSlots: string[];
         if (parsed) {
           const { contentLines, sourceLineNumbers } = parsed;
           // 第一步：收集所有待翻译片段及其位置信息(切分/回填在 lib/translation/formats/markdown，与 CLI 共用)
           const { textsToTranslate, textLineNumbers, lineSegments } = splitMarkdownSegments(contentLines, sourceLineNumbers);
 
           // 第二步：一次性翻译所有片段（translateBatch 内部已有 pLimit 并发控制）
-          const softFilled = new Set<number>();
           const translatedTexts = await translateBatch(textsToTranslate, translationMethod, currentTargetLang, fileIndex, totalFiles, undefined, {
             lineNumbers: textLineNumbers,
             fileName,
             collectSoftFilled: softFilled,
+            completedLines: completed,
             onTiming: history.onTiming,
             onLineTranslated: enableLiveStream ? (result) => recordLiveLine(result) : undefined,
           });
 
           // 第三步：逐片段清理 removeChars(软填片段原样保留),再回填
+          translatedSlots = translatedTexts;
           const cleanedTexts = applyRemoveCharsToSegments(translatedTexts, softFilled, removeChars);
           translatedTextWithPlaceholders = mergeMarkdownSegments(lineSegments, cleanedTexts).join("\n");
           translatedTextWithPlaceholders = restorePlaceholders(translatedTextWithPlaceholders, parsed);
         } else {
           // Raw text mode: translate all lines
-          const rawSoftFilled = new Set<number>();
           const translatedLines = await translateBatch(
             lines,
             translationMethod,
@@ -454,26 +450,29 @@ const MDTranslator = () => {
             contextAware ? "markdown" : undefined,
             {
               fileName,
-              collectSoftFilled: rawSoftFilled,
+              collectSoftFilled: softFilled,
+              completedLines: completed,
               onTiming: history.onTiming,
               onLineTranslated: enableLiveStream ? (result) => recordLiveLine(result) : undefined,
             },
           );
-          translatedTextWithPlaceholders = mapSkippingSoftFilled(translatedLines, rawSoftFilled, applyRemoveChars).join("\n");
+          translatedSlots = translatedLines;
+          translatedTextWithPlaceholders = mapSkippingSoftFilled(translatedLines, softFilled, applyRemoveChars).join("\n");
         }
-
-        history.enqueue(translatedTextWithPlaceholders);
 
         if (isSingleFileRun) {
-          const result = { text: translatedTextWithPlaceholders, sourceText };
+          const completedLines = softFilled.size ? translatedSlots.map((line, i) => softFilled.has(i) ? undefined : line) : undefined;
+          const result = { text: translatedTextWithPlaceholders, sourceText, scope, completedLines };
           setResultsByLang((prev) => ({ ...prev, [currentTargetLang]: result }));
-          setEditedByLang((prev) => {
-            if (!(currentTargetLang in prev)) return prev;
-            const next = { ...prev };
-            delete next[currentTargetLang];
-            return next;
-          });
+          const draft = editedByLang[currentTargetLang];
+          if (previous && draft !== undefined) {
+            const merged = mergeReviewedMarkdown(previous.text, result.text, draft);
+            translatedTextWithPlaceholders = merged.text;
+            setEditedByLang((prev) => ({ ...prev, [currentTargetLang]: merged.text }));
+            if (merged.conflicts) message.warning(tTranslation("retryKeptEdits"));
+          }
         }
+        history.enqueue(translatedTextWithPlaceholders);
 
         // Create language-specific file name for download
         const langLabel = currentTargetLang;
@@ -554,8 +553,7 @@ const MDTranslator = () => {
     }));
 
     const zipWanted = zipMultiLanguage && entries.length > 1;
-    const totalChars = entries.reduce((sum, entry) => sum + entry.content.length, 0);
-    if (zipWanted && totalChars * 2 <= ZIP_MAX_ESTIMATED_BYTES) {
+    if (zipWanted && checkZipSize(zipEntriesBytes(entries))) {
       const written = await finalizeBatchZip({
         entries,
         sourceFileName: uploadFileName,
@@ -782,7 +780,13 @@ const MDTranslator = () => {
               currentLangLabel={currentLangLabel}
               batchSummary={uploadMode === "multiple" ? batchSummary : null}>
               {isTranslating && uploadMode === "single" && (
-                <MarkdownLiveStream embedded store={liveLinesStore} processedCount={progressInfo.current} />
+                <LiveTranslationResults
+                  storageKey="md-translator-liveExpanded"
+                  waitingLabel={tMarkdown("liveWaiting")}
+                  noneSucceededLabel={tMarkdown("liveNoneSucceeded")}
+                  store={liveLinesStore}
+                  processedCount={progressInfo.current}
+                />
               )}
             </TranslationProgressStrip>
           </div>
