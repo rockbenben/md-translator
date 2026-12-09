@@ -34,10 +34,11 @@ import { useTextStats } from "@/app/hooks/useTextStats";
 import { useExportFilename } from "@/app/hooks/useExportFilename";
 import { useRevealResult } from "@/app/hooks/useRevealResult";
 import { exportTranslationFiles } from "@/app/hooks/translation/exportTranslationFiles";
+import { selectPreviewLanguage } from "@/app/lib/translation/utils";
 import { estimateZipBytes, finalizeBatchZip, checkZipSize, type ZipEntry } from "@/app/hooks/translation/batchZip";
 
 import { splitTextIntoLines, downloadFile, getFileTypePresetConfig, joinLanguageCount } from "@/app/utils";
-import { MARKDOWN_DEFAULTS, filterMarkdownLines, PLACEHOLDER_REPLACE_REGEX, restorePlaceholders, splitMarkdownSegments, mergeMarkdownSegments, applyRemoveCharsToMarkdown, applyRemoveCharsToSegments } from "@/app/lib/translation/formats/markdown";
+import { MARKDOWN_DEFAULTS, filterMarkdownLines, PLACEHOLDER_REPLACE_REGEX, splitMarkdownSegments, finishMarkdownSegments, applyRemoveCharsToMarkdown } from "@/app/lib/translation/formats/markdown";
 import { LLM_MODELS } from "@/app/lib/translation";
 import { mapSkippingSoftFilled } from "@/app/lib/translation/softFill";
 import { delay } from "@/app/lib/translation/retry";
@@ -394,12 +395,7 @@ const MDTranslator = () => {
     const captureHistory = createTranslationHistoryRecorder("markdown", sourceText);
     // 预览语言:常规跑 = 本轮第一个语言(旧行为);多语言 scoped 重试 = 保持
     // 当前预览的语言 —— 仅当它也在重试范围内时刷新,否则不动预览。
-    const previewLang =
-      multiLanguageMode && isScopedRetry() && translatedTextLang
-        ? targetLangs.includes(translatedTextLang)
-          ? translatedTextLang
-          : null
-        : targetLangs[0];
+    const previewLang = selectPreviewLanguage(targetLangs, translatedTextLang, multiLanguageMode && isScopedRetry());
     const lines = splitTextIntoLines(sourceText);
 
     const parsed = effectiveRawMode ? null : filterMarkdownLines(lines, mdOptions);
@@ -437,9 +433,7 @@ const MDTranslator = () => {
 
           // 第三步：逐片段清理 removeChars(软填片段原样保留),再回填
           translatedSlots = translatedTexts;
-          const cleanedTexts = applyRemoveCharsToSegments(translatedTexts, softFilled, removeChars);
-          translatedTextWithPlaceholders = mergeMarkdownSegments(lineSegments, cleanedTexts).join("\n");
-          translatedTextWithPlaceholders = restorePlaceholders(translatedTextWithPlaceholders, parsed);
+          translatedTextWithPlaceholders = finishMarkdownSegments(parsed, lineSegments, translatedTexts, softFilled, removeChars);
         } else {
           // Raw text mode: translate all lines
           const translatedLines = await translateBatch(
