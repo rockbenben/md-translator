@@ -94,6 +94,7 @@ const MDTranslator = () => {
     exportSettings,
     importSettings,
     translationMethod,
+    getSelectedConfig,
     translateBatch,
     runTranslation,
     sourceLanguage,
@@ -141,6 +142,7 @@ const MDTranslator = () => {
     noteFileFailure,
     recordBatchTarget,
   } = useTranslationContext();
+  const translationModel = translationMethod === "qwenMt" ? getSelectedConfig().model : undefined;
 
   useLockExportFolder(isTranslating);
   const { message } = App.useApp();
@@ -785,6 +787,7 @@ const MDTranslator = () => {
                   setMultiLanguageMode={setMultiLanguageMode}
                   onOpenBatchMultiLang={() => setMultiLangModalOpen(true)}
                   translationMethod={translationMethod}
+                  translationModel={translationModel}
                   disabled={isTranslating}
                 />
               </Form>
@@ -1201,6 +1204,8 @@ const MDTranslator = () => {
           setTargetLanguages={setTargetLanguages}
           setMultiLanguageMode={setMultiLanguageMode}
           sourceLanguage={sourceLanguage}
+          translationMethod={translationMethod}
+          translationModel={translationModel}
         />
       )}
     </Spin>
