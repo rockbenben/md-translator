@@ -4,13 +4,10 @@ import { mergeReviewedMarkdown } from "./mergeReviewedMarkdown";
 import React, { useDeferredValue, useMemo, useRef, useState } from "react";
 import { Card, Button, Typography, Form, Space, App, Tooltip, Spin, Switch, Collapse, Segmented, Input, Tag, theme } from "antd";
 import {
-  CheckCircleFilled,
   CodeOutlined,
   ColumnWidthOutlined,
   ControlOutlined,
   CopyOutlined,
-  DownloadOutlined,
-  ExportOutlined,
   EyeOutlined,
   FileMarkdownOutlined,
   FormatPainterOutlined,
@@ -33,32 +30,28 @@ import { useLocalStorage } from "@/app/hooks/useLocalStorage";
 import { useTextStats } from "@/app/hooks/useTextStats";
 import { useExportFilename } from "@/app/hooks/useExportFilename";
 import { useRevealResult } from "@/app/hooks/useRevealResult";
-import { exportTranslationFiles } from "@/app/hooks/translation/exportTranslationFiles";
 import { selectPreviewLanguage } from "@/app/lib/translation/utils";
-import { estimateZipBytes, finalizeBatchZip, checkZipSize, type ZipEntry } from "@/app/hooks/translation/batchZip";
 
-import { splitTextIntoLines, downloadFile, getFileTypePresetConfig, joinLanguageCount } from "@/app/utils";
+import { splitTextIntoLines, getFileTypePresetConfig, joinLanguageCount } from "@/app/utils";
 import { MARKDOWN_DEFAULTS, filterMarkdownLines, PLACEHOLDER_REPLACE_REGEX, splitMarkdownSegments, finishMarkdownSegments, applyRemoveCharsToMarkdown } from "@/app/lib/translation/formats/markdown";
 import { LLM_MODELS } from "@/app/lib/translation";
 import { mapSkippingSoftFilled } from "@/app/lib/translation/softFill";
 import { delay } from "@/app/lib/translation/retry";
-import ToggleRow from "@/app/components/styled/ToggleRow";
+import { TranslationExportOptions, useExportOptions } from "@/app/components/TranslationExportOptions";
 import LanguageSelector from "@/app/components/LanguageSelector";
 import { useLanguageOptions } from "@/app/components/languages";
 import ApiStatusBlock from "@/app/components/ApiStatusBlock";
 import ContextTranslationBlock from "@/app/components/ContextTranslationBlock";
 import { useTranslationContext } from "@/app/components/TranslationContext";
 import StatsFooter from "@/app/components/StatsFooter";
-import TranslationProgressStrip from "@/app/components/TranslationProgressStrip";
+import TranslationRunProgress from "@/app/components/TranslationRunProgress";
 import { createTranslationHistoryRecorder } from "@/app/lib/storage/translationHistory";
 import AdvancedTranslationSettings from "@/app/components/AdvancedTranslationSettings";
 import TranslateFailurePanel from "@/app/components/TranslateFailurePanel";
 import UploadSourceCard from "@/app/components/UploadSourceCard";
-import { useFileExport } from "@/app/hooks/useFileExport";
-import { useLockExportFolder } from "@/app/components/ExportFolder";
+import TranslationResultExport, { RetryFailedExports, useTranslationExport } from "@/app/components/TranslationResultExport";
 
 import MarkdownPreview from "./MarkdownPreview";
-import LiveTranslationResults from "@/app/components/LiveTranslationResults";
 import { inspectMarkdownSource } from "./markdownInspector";
 import styles from "./mdTranslator.module.css";
 
@@ -100,7 +93,7 @@ const MDTranslator = () => {
     sourceLanguage,
     targetLanguage,
     targetLanguages,
-    setTargetLanguages,
+    setTargetLanguages: updateTargetLanguages,
     useCache,
     setUseCache,
     removeChars,
@@ -119,20 +112,13 @@ const MDTranslator = () => {
     isScopedRetry,
     getActiveTargetLangs,
     isTranslating,
-    isDisposed,
     resetProgress,
-    liveLinesStore,
     clearLiveLines,
     recordLiveLine,
-    progressPercent,
-    progressInfo,
-    runContext,
-    batchSummary,
     handleLanguageChange,
     handleSwapLanguages,
-    requestCancel,
     isCancelRequested,
-    runCancelled,
+    isRunActiveOrStopped,
     retryCount,
     setRetryCount,
     requestTimeoutSec,
@@ -140,14 +126,17 @@ const MDTranslator = () => {
     runBatchTranslation,
     reportLangFailure,
     noteFileFailure,
-    recordBatchTarget,
+    saveBatchFiles,
+    continueAsBatch,
+    getBatchSource,
+    lockedBatchTemplate,
+    isCarriedFile,
+    onBatchChange,
   } = useTranslationContext();
   const translationModel = translationMethod === "qwenMt" ? getSelectedConfig().model : undefined;
 
-  useLockExportFolder(isTranslating);
   const { message } = App.useApp();
   const { targetOptions } = useLanguageOptions();
-  const exportFile = useFileExport();
 
   // 默认值与 CLI 共用 MARKDOWN_DEFAULTS(formats/markdown)——改默认只动那一处。
   // options 展开成新对象:useLocalStorage 的初值会被 setMdOptions 路径引用,
@@ -155,9 +144,8 @@ const MDTranslator = () => {
   const [mdOptions, setMdOptions] = useLocalStorage("md-translator-options", { ...MARKDOWN_DEFAULTS.options });
   const [rawMode, setRawMode] = useLocalStorage("md-translator-rawMode", false);
   const [contextAware, setContextAware] = useLocalStorage("md-translator-contextAware", MARKDOWN_DEFAULTS.contextAware);
-  // 默认关：多语言导出的默认形态仍是逐文件（媒体/站点工具要散装文件），
-  // ZIP 只给「一次上百个语种、浏览器会拦连续下载」的场景。
-  const [zipMultiLanguage, setZipMultiLanguage] = useLocalStorage<boolean>("md-translator-zipMultiLanguage", false);
+  const options = useExportOptions("md-translator", multipleFiles.length, multiLanguageMode ? targetLanguages.length : 1, 1, uploadMode === "multiple");
+  const { zipFor, zipPreferred } = options;
   // 上下文感知只对 LLM 生效(MT 不走上下文路径),它要求的 raw 模式按【生效中】
   // 派生为覆盖层,不写穿用户自己的 rawMode 偏好 —— 事件式 setRawMode(true) 曾把
   // rawMode 永久写成 true:之后切到 MT 服务,上下文感知块随 LLM 条件隐藏,raw
@@ -172,7 +160,7 @@ const MDTranslator = () => {
   // Per-language result workbench state (single-file mode)
   const [resultsByLang, setResultsByLang] = useState<Record<string, MarkdownResult>>({});
   const [editedByLang, setEditedByLang] = useState<Record<string, string>>({});
-  const [exportedLangs, setExportedLangs] = useState<string[]>([]);
+  const { exporting, runExport, wasSaved, failedIds, clearFailed, saveFiles, saveCurrent } = useTranslationExport(isTranslating, sourceText);
   const [selectedResultLang, setSelectedResultLang] = useState<string | null>(null);
   const [translatedTextLang, setTranslatedTextLang] = useState<string | null>(null);
 
@@ -181,13 +169,12 @@ const MDTranslator = () => {
   const [extractedText, setExtractedText] = useState("");
   const [viewingExtracted, setViewingExtracted] = useState(false);
 
-  const { customFileName, setCustomFileName, generateFileName } = useExportFilename("md-translator");
+  const { customFileName, setCustomFileName, generateFileName } = useExportFilename("md-translator", getBatchSource);
 
   const clearTranslationResults = () => {
     setTranslatedTextLang(null);
     setResultsByLang({});
     setEditedByLang({});
-    setExportedLangs([]);
     setSelectedResultLang(null);
     setViewingExtracted(false);
   };
@@ -219,10 +206,6 @@ const MDTranslator = () => {
       }
       return changed ? next : prev;
     });
-    setExportedLangs((prev) => {
-      const next = prev.filter((code) => allowed.has(code));
-      return next.length === prev.length ? prev : next;
-    });
     if (selectedResultLang && !allowed.has(selectedResultLang)) {
       setSelectedResultLang(null);
     }
@@ -234,6 +217,7 @@ const MDTranslator = () => {
   });
 
   const clearResults = () => {
+    clearFailed();
     resetProgress();
     clearLiveLines();
     clearTranslationResults();
@@ -282,10 +266,6 @@ const MDTranslator = () => {
 
   const resultStats = useTextStats(activeResultText);
   const hasResultOutput = availableResultLangs.length > 0;
-
-  const exportedSummaryLangs =
-    multiLanguageMode && targetLanguages.length > 1 ? targetLanguages.filter((code) => exportedLangs.includes(code)) : [];
-  const showExportedSummary = Boolean(!isTranslating && !isCancelRequested() && exportedSummaryLangs.length > 0);
 
   const hasOutputCard = uploadMode === "single" && (hasResultOutput || Boolean(extractedText));
   const safeSavedView: SavedOutputView =
@@ -386,13 +366,6 @@ const MDTranslator = () => {
     const isSingleFileRun = uploadMode === "single" && (totalFiles ?? 1) <= 1;
     const enableLiveStream = isSingleFileRun;
 
-    // 默认逐文件落盘；ZIP 只在多语言且显式开启时生效，按源大小×语种数预先
-    // 判断装不装得下 —— 跑完十分钟才发现装不下，缓存也救不回那段等待。
-    const zipWanted = zipMultiLanguage && multiLanguageMode && targetLangs.length > 1;
-    const zipActive = zipWanted && checkZipSize(estimateZipBytes(sourceText, targetLangs.length, "markdown"), { message, tTranslation });
-    const zipEntries: ZipEntry[] = [];
-    const zipLangs: string[] = [];
-
     const fileName = fileNameSet || multipleFiles[0]?.name || "markdown.md";
     const captureHistory = createTranslationHistoryRecorder("markdown", sourceText);
     // 预览语言:常规跑 = 本轮第一个语言(旧行为);多语言 scoped 重试 = 保持
@@ -414,7 +387,7 @@ const MDTranslator = () => {
       let translatedTextWithPlaceholders = "";
       try {
         const scope = JSON.stringify([effectiveRawMode, contextAwareActive, mdOptions]);
-        const previous = isSingleFileRun && isScopedRetry() ? resultsByLang[currentTargetLang] : undefined;
+        const previous = (isSingleFileRun || isCarriedFile()) && isScopedRetry() ? resultsByLang[currentTargetLang] : undefined;
         const completed = previous?.scope === scope ? previous.completedLines : undefined;
         const softFilled = new Set<number>();
         let translatedSlots: string[];
@@ -457,7 +430,7 @@ const MDTranslator = () => {
           translatedTextWithPlaceholders = mapSkippingSoftFilled(translatedLines, softFilled, applyRemoveChars).join("\n");
         }
 
-        if (isSingleFileRun) {
+        if (isSingleFileRun || previous) {
           const completedLines = softFilled.size ? translatedSlots.map((line, i) => softFilled.has(i) ? undefined : line) : undefined;
           const result = { text: translatedTextWithPlaceholders, sourceText, scope, completedLines };
           setResultsByLang((prev) => ({ ...prev, [currentTargetLang]: result }));
@@ -471,20 +444,9 @@ const MDTranslator = () => {
         }
         history.enqueue(translatedTextWithPlaceholders);
 
-        // Create language-specific file name for download
-        const langLabel = currentTargetLang;
-        const downloadFileName = generateFileName(fileName, langLabel, undefined, multiLanguageMode);
-
-        if (multiLanguageMode || multipleFiles.length > 1) {
-          if (zipActive) {
-            zipEntries.push({ name: downloadFileName, content: translatedTextWithPlaceholders });
-            zipLangs.push(currentTargetLang);
-          } else {
-            await downloadFile(translatedTextWithPlaceholders, downloadFileName);
-            if (isSingleFileRun) {
-              setExportedLangs((prev) => (prev.includes(currentTargetLang) ? prev : [...prev, currentTargetLang]));
-            }
-          }
+        if (!isSingleFileRun) {
+          const name = generateFileName(fileName, currentTargetLang, undefined, multiLanguageMode);
+          await saveBatchFiles(currentTargetLang, [{ name, content: translatedTextWithPlaceholders }]);
         }
 
         if (currentTargetLang === previewLang) {
@@ -492,7 +454,6 @@ const MDTranslator = () => {
           setViewingExtracted(false);
         }
 
-        if (!zipActive) recordBatchTarget(currentTargetLang);
         if (multiLanguageMode && currentTargetLang !== targetLangs[targetLangs.length - 1]) {
           await delay(500);
         }
@@ -502,54 +463,36 @@ const MDTranslator = () => {
       }
     }
 
-    if (zipActive && zipEntries.length > 0 && !isDisposed()) {
-      const zipWritten = await finalizeBatchZip({
-        entries: zipEntries,
-        sourceFileName: fileName,
-        isRetry: isScopedRetry(),
-        hasFailures: isCancelRequested() || hadRunFailures(),
-        t,
-        tTranslation,
-        message,
-      });
-      if (zipWritten) {
-        zipLangs.forEach(recordBatchTarget);
-        if (isSingleFileRun) {
-          setExportedLangs((prev) => Array.from(new Set([...prev, ...zipLangs])));
-        }
-      }
-      if (!zipWritten) {
-        noteFileFailure(fileName, zipLangs);
-        return;
-      }
-    }
     if (hasFailedLang) noteFileFailure(fileName);
   };
 
-  // Single-file translation just shows the result (no per-file export toast), so confirm
-  // completion here — only when the run fully succeeded (runTranslation returns false if
-  // any line/lang failed, so we don't contradict the failure panel/error toast).
-  const handleSingleTranslate = async () => {
-    const ok = await runTranslation(performTranslation, sourceText);
-    if (ok) message.success(t("textProcessed"));
+  const uploadFileName = multipleFiles[0]?.name || "markdown.md";
+  const buildExportArtifact = (lang: string) => ({
+    id: lang,
+    label: targetOptions.find((option) => option.value === lang)?.label ?? lang,
+    name: generateFileName(uploadFileName, lang, undefined, multiLanguageMode),
+    content: editedByLang[lang] ?? resultsByLang[lang]?.text ?? "",
+  });
+
+  const onAddToSingle = (file: File) => {
+    const languages = availableResultLangs.filter((lang) => resultsByLang[lang].sourceText === sourceText);
+    if (!languages.length) {
+      clearResults();
+      return true;
+    }
+    const completed = languages.filter((lang) => !resultsByLang[lang].completedLines);
+    return continueAsBatch(file, sourceText, completed.map((lang) => ({ lang, entries: [buildExportArtifact(lang)] })), wasSaved, customFileName);
   };
 
-  const handleExportFile = () => {
-    const uploadFileName = multipleFiles[0]?.name || "markdown.md";
-    const fileName = generateFileName(uploadFileName, activeResultLang, undefined, multiLanguageMode);
-    void exportFile(activeResultText, fileName);
+  const handleExportFile = async () => {
+    const { content, name } = buildExportArtifact(activeResultLang);
+    await saveCurrent(availableResultLangs.length > 1 ? activeResultLang : null, content, name);
   };
 
-  const handleExportAllFiles = async () => {
-    if (availableResultLangs.length === 0) return;
-    const uploadFileName = multipleFiles[0]?.name || "markdown.md";
-    const entries = availableResultLangs.map((lang) => ({
-      label: targetOptions.find((option) => option.value === lang)?.label ?? lang,
-      name: generateFileName(uploadFileName, lang, undefined, multiLanguageMode),
-      content: editedByLang[lang] ?? resultsByLang[lang]?.text ?? "",
-    }));
-    await exportTranslationFiles({
-      entries, zip: zipMultiLanguage, sourceFileName: uploadFileName,
+  const handleExportAllFiles = async (retry = false) => {
+    const entries = availableResultLangs.filter((lang) => !retry || failedIds.includes(lang)).map(buildExportArtifact);
+    await saveFiles({
+      entries, zip: zipFor(entries.length), warnOnZipSize: true, sourceFileName: uploadFileName,
       hasFailures: hadRunFailures(), t, tTranslation, message,
     });
   };
@@ -571,34 +514,33 @@ const MDTranslator = () => {
     copyToClipboard(extracted, tTranslation("textExtracted"));
   };
 
-  const handleStartTranslate = () => {
-    setExportedLangs([]);
-    setEditedByLang({});
-    setViewingExtracted(false);
-    if (uploadMode === "single") {
-      setResultsByLang({});
-      setSelectedResultLang(null);
-      return handleSingleTranslate();
+  const setTargetLanguages = (next: string[]) =>
+    updateTargetLanguages(next, uploadMode === "multiple" ? multipleFiles : undefined, activeResult?.sourceText === sourceText);
+
+  const handleStartTranslate = async () => {
+    if (!isScopedRetry()) {
+      clearFailed();
+      setEditedByLang({});
+      setViewingExtracted(false);
+      if (uploadMode === "single") {
+        setResultsByLang({});
+        setSelectedResultLang(null);
+      }
     }
-    return runBatchTranslation(performTranslation, multipleFiles, readFile, tTranslation("noFileUploaded"));
+    if (uploadMode === "multiple") {
+      return runBatchTranslation(performTranslation, multipleFiles, readFile, tTranslation("noFileUploaded"), zipPreferred, customFileName);
+    }
+    const ok = await runTranslation(performTranslation, sourceText);
+    if (ok) message.success(t("textProcessed"));
   };
 
   const retryTranslation = () => {
-    if (uploadMode !== "single") {
-      return runRetry(() => runBatchTranslation(performTranslation, multipleFiles, readFile, tTranslation("noFileUploaded")));
-    }
-    if (Object.values(resultsByLang).some((result) => result.sourceText !== sourceText)) {
+    if (uploadMode === "single" && Object.values(resultsByLang).some((result) => result.sourceText !== sourceText)) {
       return handleStartTranslate();
     }
-    return runRetry(handleSingleTranslate);
+    return runRetry(handleStartTranslate);
   };
 
-  const currentLangLabel =
-    runContext.targetLang && ((multiLanguageMode && targetLanguages.length > 1) || (runContext.targetCount ?? 0) > 1)
-      ? (targetOptions.find((option) => option.value === runContext.targetLang)?.label ?? runContext.targetLang)
-      : undefined;
-
-  const isRunActiveOrStopped = isTranslating || runCancelled || (progressPercent > 0 && progressPercent < 100);
 
   const toggleMdOption = (key: keyof typeof mdOptions) => {
     setMdOptions((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -622,9 +564,9 @@ const MDTranslator = () => {
               formatsHint={uploadFileTypes.fullLabel}
               multiFile
               textDirection="auto"
-              locked={isTranslating}
+              locked={isTranslating || exporting}
               onClear={clearResults}
-              onSourceChange={clearResults}>
+              onSourceChange={clearResults} onBatchChange={onBatchChange} onAddToSingle={onAddToSingle}>
               {uploadMode === "single" && sourceInspection && (
                 <div className={styles.inspectionBar}>
                   <div className={styles.inspectionMeta}>
@@ -719,39 +661,22 @@ const MDTranslator = () => {
                   block
                   icon={<GlobalOutlined aria-hidden />}
                   className={styles.translateBtn}
+                  disabled={exporting}
                   onClick={handleStartTranslate}>
                   {multiLanguageMode ? `${tTranslation("translate")} | ${joinLanguageCount(tTranslation("totalLanguages"), targetLanguages.length || 0)}` : tTranslation("translate")}
                 </Button>
               </div>
             )}
 
-            <TranslationProgressStrip
-              cancelled={runCancelled}
-              isTranslating={isTranslating}
-              percent={progressPercent}
-              onCancel={requestCancel}
-              onResume={handleStartTranslate}
-              resumable={useCache}
-              onDismiss={resetProgress}
-              multiLanguageMode={multiLanguageMode}
-              targetLanguageCount={targetLanguages.length}
-              failed={failedCount > 0 || failedLangs.length > 0 || runHadFailures}
-              lineFailures={failedCount > 0}
-              currentCount={progressInfo.current}
-              totalCount={progressInfo.total}
-              runContext={runContext}
-              currentLangLabel={currentLangLabel}
-              batchSummary={uploadMode === "multiple" ? batchSummary : null}>
-              {isTranslating && uploadMode === "single" && (
-                <LiveTranslationResults
-                  storageKey="md-translator-liveExpanded"
-                  waitingLabel={tMarkdown("liveWaiting")}
-                  noneSucceededLabel={tMarkdown("liveNoneSucceeded")}
-                  store={liveLinesStore}
-                  processedCount={progressInfo.current}
-                />
-              )}
-            </TranslationProgressStrip>
+            <TranslationRunProgress
+              tool="md-translator"
+              batch={uploadMode === "multiple"}
+              languages={targetOptions}
+              onResume={retryTranslation}
+              onRestart={handleStartTranslate}
+              waitingLabel={tMarkdown("liveWaiting")}
+              noneSucceededLabel={tMarkdown("liveNoneSucceeded")}
+            />
           </div>
 
           {/* Right Column: Conflict-Free Craft Studio Configuration */}
@@ -907,13 +832,7 @@ const MDTranslator = () => {
                   </>
                 )}
 
-                {multiLanguageMode && (
-                  <div className={styles.subDivider}>
-                    <ToggleRow label={tTranslation("zipMultiLanguage")} tooltip={tTranslation("zipMultiLanguageTooltip")}>
-                      <Switch size="small" checked={zipMultiLanguage} onChange={setZipMultiLanguage} disabled={isTranslating} aria-label={tTranslation("zipMultiLanguage")} />
-                    </ToggleRow>
-                  </div>
-                )}
+                <TranslationExportOptions className={styles.subDivider} options={options} disabled={isTranslating || exporting} />
               </div>
 
               <Collapse
@@ -935,6 +854,7 @@ const MDTranslator = () => {
                       <AdvancedTranslationSettings
                         disabled={isTranslating}
                         customFileName={customFileName}
+                        lockedBatchTemplate={lockedBatchTemplate}
                         setCustomFileName={setCustomFileName}
                         removeChars={removeChars}
                         setRemoveChars={setRemoveChars}
@@ -961,237 +881,217 @@ const MDTranslator = () => {
           lines={failedLines}
           failedLangs={failedLangs}
           reason={failedReason}
-          disabled={isTranslating}
+          disabled={isTranslating || exporting}
           onRetry={retryTranslation}
         />
 
         {/* Unified Bottom Output Workbench */}
-        {uploadMode === "single" && (hasOutputCard || showExportedSummary) && (
+        {hasOutputCard && (
           <div className={styles.resultSection} ref={resultRef}>
-            {showExportedSummary && (
-              <div
-                className={styles.exportedBanner}
-                style={{
-                  borderColor: token.colorSuccessBorder,
-                  borderInlineStart: `3px solid ${token.colorSuccess}`,
-                }}>
-                <CheckCircleFilled aria-hidden style={{ color: token.colorSuccess, fontSize: 16, flexShrink: 0 }} />
-                <span className={styles.exportedSummary}>
-                  {`${t("exportedFile")}: `}
-                  {exportedSummaryLangs.map((code) => (
-                    <Tag key={code} color="success" className={styles.exportedLangChip}>
-                      {targetOptions.find((option) => option.value === code)?.label ?? code}
+            <section className={styles.outputCard}>
+              <div className={styles.outputHeader}>
+                <div className={styles.outputTitleGroup}>
+                  <span aria-hidden className={styles.accentDot} />
+                  {viewOptions.length > 1 ? (
+                    <Segmented
+                      size="small"
+                      value={effectiveView}
+                      onChange={(v) => {
+                        const next = v as OutputView;
+                        if (next === "extracted") {
+                          setViewingExtracted(true);
+                        } else {
+                          setViewingExtracted(false);
+                          setSavedOutputView(next);
+                        }
+                      }}
+                      options={viewOptions}
+                    />
+                  ) : (
+                    <span className={styles.outputTitle}>
+                      {effectiveView === "extracted" ? tTranslation("extractedText") : tTranslation("translationResult")}
+                    </span>
+                  )}
+                  {effectiveView !== "extracted" && availableResultLangs.length === 1 && activeLangLabel && (
+                    <Tag style={{ margin: 0 }}>{activeLangLabel}</Tag>
+                  )}
+                  {effectiveView !== "extracted" && isActiveResultEdited && (
+                    <Tag color="processing" style={{ margin: 0 }}>
+                      {tMarkdown("editedBadge")}
                     </Tag>
-                  ))}
-                </span>
-              </div>
-            )}
-
-            {hasOutputCard && (
-              <section className={styles.outputCard}>
-                <div className={styles.outputHeader}>
-                  <div className={styles.outputTitleGroup}>
-                    <span aria-hidden className={styles.accentDot} />
-                    {viewOptions.length > 1 ? (
-                      <Segmented
-                        size="small"
-                        value={effectiveView}
-                        onChange={(v) => {
-                          const next = v as OutputView;
-                          if (next === "extracted") {
-                            setViewingExtracted(true);
-                          } else {
-                            setViewingExtracted(false);
-                            setSavedOutputView(next);
-                          }
-                        }}
-                        options={viewOptions}
-                      />
-                    ) : (
-                      <span className={styles.outputTitle}>
-                        {effectiveView === "extracted" ? tTranslation("extractedText") : tTranslation("translationResult")}
-                      </span>
-                    )}
-                    {effectiveView !== "extracted" && activeLangLabel && (
-                      <Tag style={{ margin: 0 }}>{activeLangLabel}</Tag>
-                    )}
-                    {effectiveView !== "extracted" && isActiveResultEdited && (
-                      <Tag color="processing" style={{ margin: 0 }}>
-                        {tMarkdown("editedBadge")}
-                      </Tag>
-                    )}
-                  </div>
-
-                  <div className={styles.outputActions}>
-                    {effectiveView === "extracted" ? (
-                      <>
-                        <Button size="small" icon={<CopyOutlined aria-hidden />} onClick={() => copyToClipboard(extractedText)}>
-                          {t("copy")}
-                        </Button>
-                        <Button size="small" icon={<CopyOutlined aria-hidden />} onClick={() => copyToClipboard(taggedText)}>
-                          {tMarkdown("textWithPlaceholders")}
-                        </Button>
-                      </>
-                    ) : (
-                      <>
-                        {isActiveResultEdited && activeResultLang && (
-                          <Button
-                            size="small"
-                            icon={<UndoOutlined aria-hidden />}
-                            onClick={() =>
-                              setEditedByLang((prev) => {
-                                const next = { ...prev };
-                                delete next[activeResultLang];
-                                return next;
-                              })
-                            }>
-                            {tMarkdown("resetEdits")}
-                          </Button>
-                        )}
-                        <Button size="small" icon={<CopyOutlined aria-hidden />} onClick={() => copyToClipboard(activeResultText)}>
-                          {t("copy")}
-                        </Button>
-                        <Button
-                          type={availableResultLangs.length <= 1 ? "primary" : "default"}
-                          size="small"
-                          icon={<DownloadOutlined aria-hidden />}
-                          onClick={handleExportFile}>
-                          {t("exportFile")}
-                        </Button>
-                        {availableResultLangs.length > 1 && (
-                          <Button type="primary" size="small" icon={<ExportOutlined aria-hidden />} onClick={handleExportAllFiles}>
-                            {tTranslation("exportAllFile")}
-                          </Button>
-                        )}
-                      </>
-                    )}
-                  </div>
+                  )}
                 </div>
 
-                {effectiveView !== "extracted" && availableResultLangs.length > 1 && (
-                  <div className={styles.langTabStrip} role="group" aria-label={tTranslation("targetLanguage")}>
-                    {availableResultLangs.map((langCode) => {
-                      const langLabel = targetOptions.find((option) => option.value === langCode)?.label ?? langCode;
-                      const isActive = langCode === activeResultLang;
-                      const isEdited = editedByLang[langCode] !== undefined && editedByLang[langCode] !== resultsByLang[langCode]?.text;
-                      return (
-                        <button
-                          type="button"
-                          key={langCode}
-                          className={`${styles.langTab} ${isActive ? styles.langTabActive : ""}`}
-                          aria-pressed={isActive}
-                          onClick={() => setSelectedResultLang(langCode)}>
-                          <span>{langLabel}</span>
-                          {isEdited && <span aria-label={tMarkdown("editedBadge")}>•</span>}
-                        </button>
-                      );
-                    })}
-                  </div>
+                <div className={styles.outputActions}>
+                  {effectiveView === "extracted" ? (
+                    <>
+                      <Button size="small" icon={<CopyOutlined aria-hidden />} onClick={() => copyToClipboard(extractedText)}>
+                        {t("copy")}
+                      </Button>
+                      <Button size="small" icon={<CopyOutlined aria-hidden />} onClick={() => copyToClipboard(taggedText)}>
+                        {tMarkdown("textWithPlaceholders")}
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      {isActiveResultEdited && activeResultLang && (
+                        <Button
+                          size="small"
+                          icon={<UndoOutlined aria-hidden />}
+                          disabled={isTranslating}
+                          onClick={() =>
+                            setEditedByLang((prev) => {
+                              const next = { ...prev };
+                              delete next[activeResultLang];
+                              return next;
+                            })
+                          }>
+                          {tMarkdown("resetEdits")}
+                        </Button>
+                      )}
+                      <Button size="small" icon={<CopyOutlined aria-hidden />} onClick={() => copyToClipboard(activeResultText)}>
+                        {t("copy")}
+                      </Button>
+                      {failedIds.length > 0 && (
+                        <RetryFailedExports disabled={isTranslating || exporting} onRetry={() => runExport(() => handleExportAllFiles(true))} />
+                      )}
+                      <TranslationResultExport
+                        count={availableResultLangs.length}
+                        language={activeLangLabel}
+                        zip={zipFor(availableResultLangs.length)}
+                        disabled={isTranslating}
+                        exporting={exporting}
+                        onCurrent={() => runExport(handleExportFile)}
+                        onAll={() => runExport(() => handleExportAllFiles())}
+                      />
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {effectiveView !== "extracted" && availableResultLangs.length > 1 && (
+                <div className={styles.langTabStrip} role="group" aria-label={tTranslation("targetLanguage")}>
+                  {availableResultLangs.map((langCode) => {
+                    const langLabel = targetOptions.find((option) => option.value === langCode)?.label ?? langCode;
+                    const isActive = langCode === activeResultLang;
+                    const isEdited = editedByLang[langCode] !== undefined && editedByLang[langCode] !== resultsByLang[langCode]?.text;
+                    return (
+                      <button
+                        type="button"
+                        key={langCode}
+                        className={`${styles.langTab} ${isActive ? styles.langTabActive : ""}`}
+                        aria-pressed={isActive}
+                        onClick={() => setSelectedResultLang(langCode)}>
+                        <span>{langLabel}</span>
+                        {isEdited && <span aria-label={tMarkdown("editedBadge")}>•</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className={styles.outputBody}>
+                {effectiveView === "preview" && hasResultOutput && (
+                  <>
+                    <div className={styles.previewSurface}>
+                      <MarkdownPreview content={activeResultText} dir={getLangDir(activeResultLang)} />
+                    </div>
+                    <StatsFooter charCount={resultStats.charCount} lineCount={resultStats.lineCount} isReadOnly={resultStats.isTooLong} />
+                  </>
                 )}
 
-                <div className={styles.outputBody}>
-                  {effectiveView === "preview" && hasResultOutput && (
-                    <>
-                      <div className={styles.previewSurface}>
-                        <MarkdownPreview content={activeResultText} dir={getLangDir(activeResultLang)} />
-                      </div>
-                      <StatsFooter charCount={resultStats.charCount} lineCount={resultStats.lineCount} isReadOnly={resultStats.isTooLong} />
-                    </>
-                  )}
-
-                  {effectiveView === "compare" && hasResultOutput && (
-                    <>
-                      <div className={styles.compareToolbar}>
-                        <Segmented
-                          size="small"
-                          value={compareMode}
-                          onChange={(value) => setCompareMode(value as CompareMode)}
-                          options={[
-                            { label: tMarkdown("compareRendered"), value: "rendered" },
-                            { label: tMarkdown("compareRaw"), value: "raw" },
-                          ]}
-                        />
-                        <Tooltip title={tMarkdown("autoProtectedNote")}>
-                          <QuestionCircleOutlined aria-hidden style={{ color: token.colorTextTertiary }} />
-                        </Tooltip>
-                      </div>
-                      <div className={styles.compareGrid}>
-                        <div className={styles.comparePane}>
-                          <div className={styles.comparePaneHead}>
-                            <span>{tMarkdown("compareSourceHeading")}</span>
-                          </div>
-                          <div
-                            ref={compareSourceRef}
-                            onScroll={() => handleCompareScroll("source")}
-                            className={styles.comparePaneBody}>
-                            {compareMode === "rendered" ? (
-                              <MarkdownPreview content={comparedSourceText} dir="auto" sourceView="compareRaw" />
-                            ) : (
-                              <pre dir="auto" className={styles.compareRawPre}>
-                                {comparedSourceText}
-                              </pre>
-                            )}
-                          </div>
+                {effectiveView === "compare" && hasResultOutput && (
+                  <>
+                    <div className={styles.compareToolbar}>
+                      <Segmented
+                        size="small"
+                        value={compareMode}
+                        onChange={(value) => setCompareMode(value as CompareMode)}
+                        options={[
+                          { label: tMarkdown("compareRendered"), value: "rendered" },
+                          { label: tMarkdown("compareRaw"), value: "raw" },
+                        ]}
+                      />
+                      <Tooltip title={tMarkdown("autoProtectedNote")}>
+                        <QuestionCircleOutlined aria-hidden style={{ color: token.colorTextTertiary }} />
+                      </Tooltip>
+                    </div>
+                    <div className={styles.compareGrid}>
+                      <div className={styles.comparePane}>
+                        <div className={styles.comparePaneHead}>
+                          <span>{tMarkdown("compareSourceHeading")}</span>
                         </div>
-
-                        <div className={styles.comparePane}>
-                          <div className={styles.comparePaneHead}>
-                            <span>{tMarkdown("compareTranslatedHeading")}</span>
-                            {activeLangLabel && <Tag style={{ margin: 0 }}>{activeLangLabel}</Tag>}
-                          </div>
-                          <div
-                            ref={compareTargetRef}
-                            onScroll={() => handleCompareScroll("target")}
-                            className={styles.comparePaneBody}>
-                            {compareMode === "rendered" ? (
-                              <MarkdownPreview content={activeResultText} dir={getLangDir(activeResultLang)} sourceView="compareRaw" />
-                            ) : (
-                              <pre dir={getLangDir(activeResultLang)} className={styles.compareRawPre}>
-                                {activeResultText}
-                              </pre>
-                            )}
-                          </div>
+                        <div
+                          ref={compareSourceRef}
+                          onScroll={() => handleCompareScroll("source")}
+                          className={styles.comparePaneBody}>
+                          {compareMode === "rendered" ? (
+                            <MarkdownPreview content={comparedSourceText} dir="auto" sourceView="compareRaw" />
+                          ) : (
+                            <pre dir="auto" className={styles.compareRawPre}>
+                              {comparedSourceText}
+                            </pre>
+                          )}
                         </div>
                       </div>
-                      <StatsFooter charCount={resultStats.charCount} lineCount={resultStats.lineCount} isReadOnly={resultStats.isTooLong} />
-                    </>
-                  )}
 
-                  {effectiveView === "source" && hasResultOutput && (
-                    <>
-                      <TextArea
-                        value={resultStats.isTooLong ? resultStats.displayText : activeResultText}
-                        onChange={(e) => {
-                          if (!activeResultLang || resultStats.isTooLong) return;
-                          const nextValue = e.target.value;
-                          setEditedByLang((prev) => ({ ...prev, [activeResultLang]: nextValue }));
-                        }}
-                        dir={getLangDir(activeResultLang)}
-                        rows={12}
-                        readOnly={resultStats.isTooLong}
-                        aria-label={tTranslation("translationResult")}
-                        className={styles.rawTextarea}
-                      />
-                      <StatsFooter charCount={resultStats.charCount} lineCount={resultStats.lineCount} isReadOnly={resultStats.isTooLong} />
-                    </>
-                  )}
+                      <div className={styles.comparePane}>
+                        <div className={styles.comparePaneHead}>
+                          <span>{tMarkdown("compareTranslatedHeading")}</span>
+                          {activeLangLabel && <Tag style={{ margin: 0 }}>{activeLangLabel}</Tag>}
+                        </div>
+                        <div
+                          ref={compareTargetRef}
+                          onScroll={() => handleCompareScroll("target")}
+                          className={styles.comparePaneBody}>
+                          {compareMode === "rendered" ? (
+                            <MarkdownPreview content={activeResultText} dir={getLangDir(activeResultLang)} sourceView="compareRaw" />
+                          ) : (
+                            <pre dir={getLangDir(activeResultLang)} className={styles.compareRawPre}>
+                              {activeResultText}
+                            </pre>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <StatsFooter charCount={resultStats.charCount} lineCount={resultStats.lineCount} isReadOnly={resultStats.isTooLong} />
+                  </>
+                )}
 
-                  {effectiveView === "extracted" && extractedText && (
-                    <>
-                      <TextArea
-                        value={extractedStats.isTooLong ? extractedStats.displayText : extractedText}
-                        dir="auto"
-                        rows={10}
-                        readOnly
-                        aria-label={tTranslation("extractedText")}
-                        className={styles.rawTextarea}
-                      />
-                      <StatsFooter charCount={extractedStats.charCount} lineCount={extractedStats.lineCount} isReadOnly={extractedStats.isTooLong} />
-                    </>
-                  )}
-                </div>
-              </section>
-            )}
+                {effectiveView === "source" && hasResultOutput && (
+                  <>
+                    <TextArea
+                      value={resultStats.isTooLong ? resultStats.displayText : activeResultText}
+                      onChange={(e) => {
+                        if (!activeResultLang || isTranslating || resultStats.isTooLong) return;
+                        const nextValue = e.target.value;
+                        setEditedByLang((prev) => ({ ...prev, [activeResultLang]: nextValue }));
+                      }}
+                      dir={getLangDir(activeResultLang)}
+                      rows={12}
+                      readOnly={isTranslating || resultStats.isTooLong}
+                      aria-label={tTranslation("translationResult")}
+                      className={styles.rawTextarea}
+                    />
+                    <StatsFooter charCount={resultStats.charCount} lineCount={resultStats.lineCount} isReadOnly={resultStats.isTooLong} />
+                  </>
+                )}
+
+                {effectiveView === "extracted" && extractedText && (
+                  <>
+                    <TextArea
+                      value={extractedStats.isTooLong ? extractedStats.displayText : extractedText}
+                      dir="auto"
+                      rows={10}
+                      readOnly
+                      aria-label={tTranslation("extractedText")}
+                      className={styles.rawTextarea}
+                    />
+                    <StatsFooter charCount={extractedStats.charCount} lineCount={extractedStats.lineCount} isReadOnly={extractedStats.isTooLong} />
+                  </>
+                )}
+              </div>
+            </section>
           </div>
         )}
       </div>

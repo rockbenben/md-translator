@@ -2,11 +2,18 @@ import { diffArrays } from "diff";
 
 /** Apply recovered lines only where the corresponding source span survived the user's edits. */
 export function mergeReviewedMarkdown(base: string, recovered: string, draft: string) {
+  return mergeSpans(base, recovered, draft, "\n");
+}
+
+function mergeSpans(
+  base: string, recovered: string, draft: string, separator: "\n" | "",
+): { text: string; conflicts: boolean } {
   if (base === draft) return { text: recovered, conflicts: false };
   if (base === recovered || draft === recovered) return { text: draft, conflicts: false };
-  const before = base.split("\n");
-  const after = recovered.split("\n");
-  const edited = draft.split("\n");
+  const split = (text: string) => separator ? text.split(separator) : text.match(/[\p{L}\p{M}\p{N}_]+|\s+|./gu) ?? [];
+  const before = split(base);
+  const after = split(recovered);
+  const edited = split(draft);
   const options = { timeout: 150 };
   const changes = diffArrays(before, edited, options);
   if (!changes) return { text: draft, conflicts: true };
@@ -24,14 +31,34 @@ export function mergeReviewedMarkdown(base: string, recovered: string, draft: st
   positions.set(before.length, edited.length);
 
   let conflicts = false;
-  if (before.length === after.length) {
-    for (let i = 0; i < before.length; i++) {
-      if (before[i] === after[i]) continue;
-      const pos = positions.get(i);
-      if (pos === undefined) conflicts = true;
-      else edited[pos] = after[i];
+  if (separator && before.length === after.length) {
+    const result = edited.slice();
+    let start = 0;
+    let target = 0;
+    for (let end = 0; end <= before.length; end++) {
+      const pos = positions.get(end);
+      if (pos === undefined) continue;
+      // Ignore shifted duplicate matches that also occupy their original slot.
+      if (before.length === edited.length && pos !== end &&
+          (before[end] === edited[end] || before[pos] === edited[pos])) continue;
+      // Between unchanged anchors, only pair lines when the draft hasn't reflowed.
+      for (let i = start; i < end; i++) {
+        if (before[i] === after[i]) continue;
+        if (end - start !== pos - target) {
+          conflicts = true;
+          continue;
+        }
+        // Inline code can separate a reviewed segment and a failed segment on one line.
+        const index = target + i - start;
+        const line = mergeSpans(before[i], after[i], edited[index], "");
+        result[index] = line.text;
+        conflicts ||= line.conflicts;
+      }
+      if (end < before.length) result[pos] = after[end];
+      start = end + 1;
+      target = pos + 1;
     }
-    return { text: edited.join("\n"), conflicts };
+    return { text: result.join("\n"), conflicts };
   }
 
   // A provider may return several physical lines for a recovered Markdown segment.
@@ -62,10 +89,10 @@ export function mergeReviewedMarkdown(base: string, recovered: string, draft: st
       conflicts = true;
       continue;
     }
-    if (pos > cursor) merged.push(edited.slice(cursor, pos).join("\n"));
-    if (replacement.length) merged.push(replacement.join("\n"));
+    if (pos > cursor) merged.push(edited.slice(cursor, pos).join(separator));
+    if (replacement.length) merged.push(replacement.join(separator));
     cursor = pos + original - start;
   }
-  if (cursor < edited.length) merged.push(edited.slice(cursor).join("\n"));
-  return { text: merged.join("\n"), conflicts };
+  if (cursor < edited.length) merged.push(edited.slice(cursor).join(separator));
+  return { text: merged.join(separator), conflicts };
 }

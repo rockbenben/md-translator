@@ -40,8 +40,11 @@ Full CommonMark + GFM (tables, task lists, strikethrough). MDX and Astro compone
 ## Key Features
 
 - **Format-Preserving**: Front matter, code, LaTeX, links, image paths, headings, lists, blockquotes, and HTML/JSX become placeholders before translation and are restored losslessly after. Four independent toggles decide what gets translated anyway.
-- **Batch File Upload**: Drop an entire `docs/` directory and translate every file in one click; each file exports separately with its original filename, and the run ends with an aggregated success / failure summary.
-- **Multi-Language Output**: Translate into several target languages in a single pass — each language exported as its own file with the language code appended (e.g. `guide.zh.md`, `guide.fr.md`).
+- **Batch file upload** — batches save automatically and report how many source files succeeded or failed. If saving fails, use **Retry export** while the results are still available.
+- **Single-file preview** — switch languages to review translations before saving. Turn on **Auto export** to save immediately and keep the preview.
+- **ZIP export** — Translation batches save files separately by default. Turn on **Download as ZIP** to package multiple outputs. A single output saves directly. Large batches can span multiple ZIP files, and oversized outputs save separately. The export folder only controls where files are saved.
+- **Retrying saves** — Use **Resume translation** to continue an interrupted translation. If only saving failed, use **Retry export** to save the pending output without translating again. Single-source runs show a preview by default. Turn on **Auto export** to save immediately and keep the preview. Export includes the latest edits from the Source view.
+- **Multi-language output** — export all translations of one document (e.g. `guide.zh.md`, `guide.fr.md`) or use the arrow in the preview to save just the current language.
 - **Ignore Formatting**: Skip Markdown parsing entirely for plain text, HTML, logs, or MDX you want translated verbatim.
 - **Glossary**: Lock product names, API terms, and character names to a fixed translation across every file — enforced in-prompt on LLM engines and re-checked against the output.
 - **Context-Aware Translation** (LLM only): Send surrounding paragraphs with each batch for better coherence. Note that it runs in plain-text mode — see [below](#context-aware-translation-llm-only).
