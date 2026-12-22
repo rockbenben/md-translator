@@ -1,5 +1,6 @@
 "use client";
 
+import { MARKDOWN_PREVIEW_CHARS as PREVIEW_CHAR_CAP } from "@/app/lib/largeTextPolicy";
 import React, { Fragment, useMemo } from "react";
 import { PictureOutlined } from "@ant-design/icons";
 import { Alert } from "antd";
@@ -14,7 +15,6 @@ interface MarkdownPreviewProps {
   sourceView?: "viewSource" | "compareRaw";
 }
 
-const PREVIEW_CHAR_CAP = 150_000;
 
 function renderInlineNodes(nodes: InlineNode[], keyPrefix: string): React.ReactNode {
   return nodes.map((node, index) => {
