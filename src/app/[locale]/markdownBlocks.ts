@@ -1,3 +1,4 @@
+import { MAX_PREVIEW_TABLE_CELLS } from "@/app/lib/largeTextPolicy";
 export type InlineNode =
   | { type: "text"; text: string }
   | { type: "code"; text: string }
@@ -28,7 +29,6 @@ export type MarkdownBlock =
   | { type: "paragraph"; children: InlineNode[] };
 
 const MAX_QUOTE_DEPTH = 4;
-const MAX_PREVIEW_TABLE_CELLS = 5_000;
 
 interface PreviewBudget {
   tableCellsRemaining: number;

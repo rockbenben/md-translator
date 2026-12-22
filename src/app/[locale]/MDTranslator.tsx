@@ -1,8 +1,13 @@
 "use client";
 
+import PreviewTextArea from "@/app/components/PreviewTextArea";
+import { run as extract } from "./extractTask";
+import { useComputation, useComputationAction } from "@/app/hooks/useComputation";
+import { run } from "./task";
+
 import { mergeReviewedMarkdown } from "./mergeReviewedMarkdown";
-import React, { useDeferredValue, useMemo, useRef, useState } from "react";
-import { Card, Button, Typography, Form, Space, App, Tooltip, Spin, Switch, Collapse, Segmented, Input, Tag, theme } from "antd";
+import React, { useMemo, useRef, useState } from "react";
+import { Card, Button, Typography, Form, Space, App, Tooltip, Switch, Collapse, Segmented, Input, Tag, theme } from "antd";
 import {
   CodeOutlined,
   ColumnWidthOutlined,
@@ -27,13 +32,13 @@ import { useCopyToClipboard } from "@/app/hooks/useCopyToClipboard";
 import useFileUpload from "@/app/hooks/useFileUpload";
 import { useResetOnSourceChange } from "@/app/hooks/useResetOnSourceChange";
 import { useLocalStorage } from "@/app/hooks/useLocalStorage";
-import { useTextStats } from "@/app/hooks/useTextStats";
+import { useDeferredTextStats, useTextStats } from "@/app/hooks/useTextStats";
 import { useExportFilename } from "@/app/hooks/useExportFilename";
 import { useRevealResult } from "@/app/hooks/useRevealResult";
 import { selectPreviewLanguage } from "@/app/lib/translation/utils";
 
 import { splitTextIntoLines, getFileTypePresetConfig, joinLanguageCount } from "@/app/utils";
-import { MARKDOWN_DEFAULTS, filterMarkdownLines, PLACEHOLDER_REPLACE_REGEX, splitMarkdownSegments, finishMarkdownSegments, applyRemoveCharsToMarkdown } from "@/app/lib/translation/formats/markdown";
+import { MARKDOWN_DEFAULTS, filterMarkdownLines, splitMarkdownSegments, finishMarkdownSegments, applyRemoveCharsToMarkdown } from "@/app/lib/translation/formats/markdown";
 import { LLM_MODELS } from "@/app/lib/translation";
 import { mapSkippingSoftFilled } from "@/app/lib/translation/softFill";
 import { delay } from "@/app/lib/translation/retry";
@@ -52,7 +57,6 @@ import UploadSourceCard from "@/app/components/UploadSourceCard";
 import TranslationResultExport, { RetryFailedExports, useTranslationExport } from "@/app/components/TranslationResultExport";
 
 import MarkdownPreview from "./MarkdownPreview";
-import { inspectMarkdownSource } from "./markdownInspector";
 import styles from "./mdTranslator.module.css";
 
 const MultiLanguageSettingsModal = dynamic(() => import("@/app/components/MultiLanguageSettingsModal"), { ssr: false });
@@ -225,13 +229,13 @@ const MDTranslator = () => {
   };
 
   // Deferred inspection so pasting large Markdown files stays responsive
-  const deferredSourceText = useDeferredValue(sourceText);
-  const sourceStats = useTextStats(sourceText);
+  const { deferredText: deferredSourceText, stats: sourceStats } = useDeferredTextStats(sourceText);
   const extractedStats = useTextStats(extractedText);
-  const sourceInspection = useMemo(
-    () => (uploadMode === "single" ? inspectMarkdownSource(deferredSourceText, mdOptions, effectiveRawMode) : null),
+  const inspectionInput = useMemo(
+    () => ({ source: uploadMode === "single" ? deferredSourceText : "", options: mdOptions, raw: effectiveRawMode }),
     [uploadMode, deferredSourceText, mdOptions, effectiveRawMode],
   );
+  const { data: sourceInspection, notice } = useComputation("markdown", run, inspectionInput);
   const sourceFormatBadge = useMemo(() => {
     const fileName = multipleFiles[0]?.name ?? "";
     return /\.mdx$/i.test(fileName) ? "MDX" : "MD";
@@ -497,27 +501,26 @@ const MDTranslator = () => {
     });
   };
 
+  const extractInput = useMemo(() => ({ source: sourceText, options: mdOptions }), [sourceText, mdOptions]);
+  const { execute, busy: extracting, cancel: cancelExtraction } = useComputationAction("extractMarkdown", extract, extractInput);
   const handleExtractText = () => {
     if (!sourceText.trim()) {
       message.warning(t("noSourceText"));
       return;
     }
-    const lines = splitTextIntoLines(sourceText);
-    const { contentLines } = filterMarkdownLines(lines, mdOptions);
-    let extracted = contentLines.join("\n");
-    setTaggedText(extracted);
-    extracted = extracted.replace(PLACEHOLDER_REPLACE_REGEX, "");
-    // 移除 Markdown 加粗符号，保留加粗文本内容
-    extracted = extracted.replace(/\*\*(.*?)\*\*/g, "$1");
-    setExtractedText(extracted);
-    setViewingExtracted(true);
-    copyToClipboard(extracted, tTranslation("textExtracted"));
+    execute(({ tagged, extracted }) => {
+      setTaggedText(tagged);
+      setExtractedText(extracted);
+      setViewingExtracted(true);
+      copyToClipboard(extracted, tTranslation("textExtracted"));
+    }, message.error);
   };
 
   const setTargetLanguages = (next: string[]) =>
     updateTargetLanguages(next, uploadMode === "multiple" ? multipleFiles : undefined, activeResult?.sourceText === sourceText);
 
   const handleStartTranslate = async () => {
+    cancelExtraction();
     if (!isScopedRetry()) {
       clearFailed();
       setEditedByLang({});
@@ -552,7 +555,7 @@ const MDTranslator = () => {
       : undefined;
 
   return (
-    <Spin spinning={isFileProcessing} description={t("pleaseWait")} size="large">
+    <div aria-busy={isFileProcessing || undefined}>
       <div className={styles.workspace}>
         <div className={styles.workbenchGrid}>
           {/* Left Column: Upload, Live Structure Inspector & Run Dock */}
@@ -567,6 +570,7 @@ const MDTranslator = () => {
               locked={isTranslating || exporting}
               onClear={clearResults}
               onSourceChange={clearResults} onBatchChange={onBatchChange} onAddToSingle={onAddToSingle}>
+              {notice}
               {uploadMode === "single" && sourceInspection && (
                 <div className={styles.inspectionBar}>
                   <div className={styles.inspectionMeta}>
@@ -644,7 +648,7 @@ const MDTranslator = () => {
                     type="text"
                     size="small"
                     disabled={isTranslating}
-                    onClick={handleExtractText}
+                    loading={extracting} onClick={handleExtractText}
                     icon={<FormatPainterOutlined aria-hidden />}
                     className={styles.extractBtn}>
                     {tTranslation("extractText")}
@@ -661,7 +665,7 @@ const MDTranslator = () => {
                   block
                   icon={<GlobalOutlined aria-hidden />}
                   className={styles.translateBtn}
-                  disabled={exporting}
+                  disabled={exporting || isFileProcessing}
                   onClick={handleStartTranslate}>
                   {multiLanguageMode ? `${tTranslation("translate")} | ${joinLanguageCount(tTranslation("totalLanguages"), targetLanguages.length || 0)}` : tTranslation("translate")}
                 </Button>
@@ -1060,20 +1064,17 @@ const MDTranslator = () => {
 
                 {effectiveView === "source" && hasResultOutput && (
                   <>
-                    <TextArea
-                      value={resultStats.isTooLong ? resultStats.displayText : activeResultText}
-                      onChange={(e) => {
-                        if (!activeResultLang || isTranslating || resultStats.isTooLong) return;
-                        const nextValue = e.target.value;
-                        setEditedByLang((prev) => ({ ...prev, [activeResultLang]: nextValue }));
-                      }}
+                    <PreviewTextArea
+                      documentId={activeResultLang}
+                      value={activeResultText}
+                      stats={resultStats}
+                      onEdit={activeResultLang ? (text) => setEditedByLang((prev) => ({ ...prev, [activeResultLang]: text })) : undefined}
                       dir={getLangDir(activeResultLang)}
                       rows={12}
-                      readOnly={isTranslating || resultStats.isTooLong}
+                      readOnly={isTranslating}
                       aria-label={tTranslation("translationResult")}
                       className={styles.rawTextarea}
                     />
-                    <StatsFooter charCount={resultStats.charCount} lineCount={resultStats.lineCount} isReadOnly={resultStats.isTooLong} />
                   </>
                 )}
 
@@ -1108,7 +1109,7 @@ const MDTranslator = () => {
           translationModel={translationModel}
         />
       )}
-    </Spin>
+    </div>
   );
 };
 
