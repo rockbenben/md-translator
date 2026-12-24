@@ -2,7 +2,7 @@
 ⚡️ Markdown Translator
 </h1>
 <p align="center">
-    <em>Translate Markdown into 120+ languages — code, LaTeX and front matter come out untouched</em>
+    <em>Translate Markdown while protecting code, LaTeX and front matter</em>
 </p>
 
 <p align="center">
@@ -14,117 +14,121 @@
   <a href="https://tools.newzone.top/en/md-translator"><img src="https://img.shields.io/badge/Live%20Demo-md--translator-blue" alt="Live Demo"></a>
 </p>
 
-Run a Markdown file through a general-purpose translator and you get your code blocks translated, `$E = mc^2$` turned into prose, front-matter keys renamed, and the URLs inside your links rewritten. MD Translator swaps every one of those constructs for a placeholder **before** anything is sent — the engine only ever sees the prose — then puts them back verbatim.
-
-**MD Translator** is a free, browser-based Markdown translator for `.md`, `.markdown`, `.mdx`, and plain text. Drop a whole `docs/` directory in at once, connect 9 traditional translation APIs (DeepL, Google, Azure, DeepLX, Qwen-MT, TranslateGemma, MiLMMT, GTX, Edge) or 27 LLM providers and gateways, and translate into 120+ languages — or into several target languages in one pass, each exported as its own file, ready to drop back into Hugo, VitePress, or Docusaurus. Everything runs locally in your browser; source content and API keys never touch a server. A [CLI](#command-line) drives the same engine headlessly when you'd rather script it.
+**MD Translator** is a free, open-source browser tool for translating Markdown documents and plain text into one or more languages. Preserve Markdown protects code, formulas, link destinations and front matter by default. It supports 130+ target languages (availability varies by service and model), multiple-file translation, local previews and file exports, and a [CLI](#command-line) for scripting. The tool is free to use; external translation services may charge for requests.
 
 👉 **Try it online**: <https://tools.newzone.top/en/md-translator>
 
 ![MD Translator interface](./public/img/md-translator-en.webp "MD Translator interface")
 
+## Quick Start
+
+1. Open the [online tool](https://tools.newzone.top/en/md-translator). Paste Markdown or upload a file (`.md`, `.markdown`, `.txt`).
+2. Check the protection chips under the input. Keep **Preserve Markdown** selected to protect syntax; click a chip to change what gets translated.
+3. Set the source and target languages and choose a translation service. GTX and Edge need no API key; other services may need configuration.
+4. Click **Translate**, then review **Preview**, **Compare**, or **Source** and export the result. To process multiple files, make sure **Single file mode** in **Advanced settings** is off before uploading.
+
 ## What Stays Intact
 
 | Element | Syntax | Default |
 | --- | --- | --- |
-| Fenced & inline code | ` ``` `, `` `code` `` | Protected (toggle to translate) |
+| Fenced code | ` ``` ` | Protected (toggle to translate) |
+| Inline code | `` `code` `` | Protected |
 | Inline & block LaTeX | `$formula$`, `$$formula$$` | Protected (toggle to translate) |
 | Front matter | `---` YAML block | Protected (toggle to translate) |
-| Link URLs & image paths | `[text](url)`, `![alt](path)` | Protected — the URL is never sent |
+| Link URLs & image paths | `[text](url)`, `![alt](path)` | Protected in Preserve Markdown mode |
 | Link text | `[text](url)` | Translated (toggle to keep) |
 | HTML / JSX / MDX components | `<span>`, `<br/>`, `<Alert>` | Tags protected, text between them translated |
 | Headings, lists, tables, quotes | `#`, `-`, `1.`, `\| \|`, `>` | Markers protected, prose translated |
 | Emphasis | `**bold**`, `_italic_`, `~~del~~` | Kept inline |
 
-Full CommonMark + GFM (tables, task lists, strikethrough). MDX and Astro component tags are treated as opaque blocks. For anything the tokenizer over-protects — messy MDX, HTML, TXT, logs — flip **Ignore formatting** and the raw text is translated as-is.
+Supports common CommonMark and GFM structures (tables, task lists, strikethrough). MDX and Astro component tags are treated as opaque blocks. For anything the tokenizer over-protects — messy MDX, HTML, TXT, logs — flip **Ignore formatting** and the raw text is translated as-is.
 
 ## Key Features
 
-- **Format-Preserving**: Front matter, code, LaTeX, links, image paths, headings, lists, blockquotes, and HTML/JSX become placeholders before translation and are restored losslessly after. Four independent toggles decide what gets translated anyway.
+- **Format-Preserving**: Front matter, code, LaTeX, links, image paths, headings, lists, blockquotes, and HTML/JSX become placeholders before translation and are restored afterwards. Four independent toggles decide what gets translated anyway.
 - **Batch file upload** — batches save automatically and report how many source files succeeded or failed. If saving fails, use **Retry export** while the results are still available.
 - **Single-file preview** — switch languages to review translations before saving. Turn on **Auto export** to save immediately and keep the preview.
 - **ZIP export** — Translation batches save files separately by default. Turn on **Download as ZIP** to package multiple outputs. A single output saves directly. Large batches can span multiple ZIP files, and oversized outputs save separately. The export folder only controls where files are saved.
-- **Retrying saves** — Use **Resume translation** to continue an interrupted translation. If only saving failed, use **Retry export** to save the pending output without translating again. Single-source runs show a preview by default. Turn on **Auto export** to save immediately and keep the preview. Export includes the latest edits from the Source view.
+- **Retrying saves** — Use **Resume translation** to continue an interrupted translation. If only saving failed, use **Retry export** to save the pending output without translating again. Export includes the latest edits from the Source view.
 - **Multi-language output** — export all translations of one document (e.g. `guide.zh.md`, `guide.fr.md`) or use the arrow in the preview to save just the current language.
 - **Ignore Formatting**: Skip Markdown parsing entirely for plain text, HTML, logs, or MDX you want translated verbatim.
-- **Glossary**: Lock product names, API terms, and character names to a fixed translation across every file — enforced in-prompt on LLM engines and re-checked against the output.
+- **Glossary**: Specify preferred translations for product names, API terms, and character names — included in supported LLM prompts and checked against the output.
 - **Context-Aware Translation** (LLM only): Send surrounding paragraphs with each batch for better coherence. Note that it runs in plain-text mode — see [below](#context-aware-translation-llm-only).
 - **Text Extraction**: Strip Markdown syntax down to clean prose for summarization, NLP, or search indexing.
 - **RTL Language Support**: Text direction auto-adjusts for Arabic, Hebrew, Urdu, and Persian.
-- **Unlimited Caching** (IndexedDB): Every translated line is cached locally with no browser-storage size limit; refreshing the page doesn't lose translated files.
+- **Local Caching** (IndexedDB): Cached results can be reused in later runs, subject to browser storage quotas. In **Advanced settings**, **Clear cache** opens a confirmation with the estimated cache size; clearing preserves translation history and settings and cannot be undone.
 - **Command Line**: `yarn cli` runs the same engine, parsers, and cache from a terminal — see [Command Line](#command-line).
 - **Multi-Locale UI**: Powered by next-intl, with full UI translation across 19 languages.
-- **Private by Design**: Fully client-side — source content and API keys stay in your browser; LLM requests go directly from your browser to the API endpoint you configure.
+- **Private by Design**: Parsing, settings, cache and file export are local to your browser. Translatable text and required credentials go to the selected service, via a relay if enabled.
 
 ## Translation APIs
 
-Supports **9 traditional MT APIs** and **27 LLM providers and gateways**.
+Supports **9 traditional MT APIs** and **27 visible LLM providers and gateways**, plus two optional hidden subscription providers.
 
 ### Traditional APIs
 
-| API | Quality | Stability | Free Tier |
-| --- | --- | --- | --- |
-| **DeepL** | ★★★★★ | ★★★★☆ | 500K chars/month |
-| **Google Translate** | ★★★★☆ | ★★★★★ | 500K chars/month |
-| **Azure Translate** | ★★★★☆ | ★★★★★ | 2M chars/month (first 12 months) |
-| **DeepLX (Free)** | ★★★★☆ | ★★★☆☆ | Self-host or free public endpoints |
-| **Qwen-MT** | ★★★★☆ | ★★★★☆ | Alibaba DashScope quota |
-| **TranslateGemma** | ★★★★☆ | ★★★★☆ | Self-host (LM Studio / llama.cpp / etc.) |
-| **MiLMMT** | ★★★★☆ | ★★★★☆ | Self-host (LM Studio / llama.cpp / etc.) |
-| **GTX API (Free)** | ★★★☆☆ | ★★★☆☆ | Free (rate-limited) |
-| **Edge API (Free)** | ★★★★☆ | ★★★☆☆ | Free (rate-limited) |
+| Service | Setup |
+| --- | --- |
+| DeepL, Google Translate, Azure Translate, Qwen-MT | Configure service credentials |
+| DeepLX | Self-hosted or available public endpoint |
+| TranslateGemma, MiLMMT | Local or compatible inference server |
+| GTX, Edge | No API key |
+
+See the [API guide](https://docs.newzone.top/en/guide/translation/api.html) and service documentation for current quotas and language coverage.
 
 GTX and Edge need no configuration at all — they are the zero-setup defaults, and each is the other's fallback.
 
 ### LLM Providers
 
-**DeepSeek**, **OpenAI**, **Claude**, **Gemini**, **Qwen**, **Kimi (Moonshot)**, **Doubao (Volcengine)**, **Xiaomi MiMo**, **Zhipu GLM**, **MiniMax**, **StepFun**, **Baidu ERNIE (Qianfan)**, **Mistral**, **xAI (Grok)**, **Cohere**, and **YandexGPT**.
+**DeepSeek**, **OpenAI**, **Claude**, **Gemini**, **Qwen AI Platform**, **Kimi (Moonshot)**, **Doubao (Volcengine)**, **Xiaomi MiMo**, **Zhipu GLM**, **MiniMax**, **StepFun**, **Baidu ERNIE (Qianfan)**, **Mistral**, **xAI (Grok)**, **Cohere**, and **YandexGPT (AI Studio)**.
 
 ### Gateways
 
-**OpenRouter**, **OpenCode Zen**, **OpenCode Go**, **TokenHub (Tencent)**, **Groq**, **Cerebras**, **SiliconFlow**, **Atlas Cloud**, **Nvidia NIM**, **Azure OpenAI**, plus any **Custom (OpenAI-compatible)** endpoint (Ollama / LM Studio / vLLM / LiteLLM / Together AI / Fireworks AI etc.).
+**OpenRouter**, **OpenCode Console**, **OpenCode Go**, **TokenHub (Tencent)**, **Groq**, **Cerebras**, **SiliconFlow**, **Alibaba Bailian**, **Nvidia NIM**, **Azure OpenAI**, plus any **Custom (OpenAI-compatible)** endpoint (Ollama / LM Studio / vLLM / LiteLLM / Together AI / Fireworks AI etc.).
 
-Providers walled off from browsers by CORS can be routed through an API relay. The built-in relay works out of the box; **API Settings → Relay address** points every relayed provider at your own deployment of the relay Worker instead.
+Providers walled off from browsers by CORS can be routed through an API relay. The built-in relay works out of the box; **Translation service settings → Relay address** points every relayed provider at your own deployment of the relay Worker instead.
 
 LLM modes give you:
 
 - **Best for**: technical documentation, API references, tutorials, mixed prose + code
 - **Customization**: configure system / user prompts to lock in terminology and style
-- **Temperature Control**: adjust AI creativity (0–1 scale)
-- **Thinking Mode**: per-provider toggle for reasoning-capable models
+- **Temperature Control**: adjust randomness where supported (0–2 scale)
+- **Thinking Mode**: supported thinking options vary by model and endpoint
 
 ## Context-Aware Translation (LLM only)
 
 LLM modes can send surrounding lines as context for each batch, improving paragraph-level coherence and terminology consistency.
 
-- **Concurrent Lines**: max lines translated in parallel (default 20). Too high triggers rate limits.
-- **Context Lines**: lines included per batch as context (default 50). Higher = better coherence but more tokens.
+- **Concurrent lines** (normal mode): maximum lines translated in parallel, typically 20 by default.
+- **Context lines**: target lines per context-aware batch, typically 50 by default, with surrounding reference lines added automatically.
+- **Concurrent context batches**: maximum context-aware requests in parallel, typically 3 by default. Larger batches can improve coherence but increase token use; higher concurrency may trigger rate limits.
 
 ⚠️ **Context mode and placeholder protection are mutually exclusive.** Turning it on switches the run to plain-text mode — Markdown is no longer tokenized, so code fences and list indentation can drift. It is **off by default** for Markdown: leave it off for technical docs, turn it on for prose-heavy content where coherence matters more than structure.
 
 ## FAQ
 
-**Which engine should I use for technical docs?** An LLM. Models recognize library names, function names, and variables in context instead of translating them. Claude Sonnet leads on API-doc terminology accuracy, DeepSeek is the value pick for whole doc sites, and Gemini's long context handles book-length documents. Traditional MT is best reserved for quick previews.
+**Which engine should I use for technical docs?** LLMs can be useful when terminology or context matters; conventional machine translation may suit straightforward prose. Compare language coverage, cost, latency and sample output.
 
 **How are code blocks and formulas kept intact?** Placeholder protection: code fences, inline code, LaTeX, link URLs, image paths, and HTML/JSX tags are swapped for placeholders (e.g. `<<<MULTILINE_CODE_0>>>`) before translation, then restored verbatim. The engine never sees them, so no "please preserve the code" prompt is needed.
 
-**Does it support GFM, MDX, or Astro?** CommonMark and GFM (tables, task lists, strikethrough, fenced code) are fully supported. For MDX and Astro, component tags are opaque blocks while plain text between them is translated; flip **Ignore formatting** to translate complex MDX verbatim.
+**Does it support GFM, MDX, or Astro?** Common Markdown and GFM structures (tables, task lists, strikethrough, fenced code) are supported. For MDX and Astro, component tags are opaque blocks while plain text between them is translated; paste MDX content (or rename a copy to `.md`) for upload; flip **Ignore formatting** for complex content when structural protection is not needed.
 
-**How do I localize a whole VitePress / Docusaurus site?** Batch-upload the `docs/` directory. Enable **Translate front matter** if `title` / `description` need translating — `slug` and `permalink` stay put. Drop the exported files back into the source tree and your framework picks them up via its `i18n.locales` config.
+**How do I localize a whole VitePress / Docusaurus site?** Upload multiple Markdown files from your `docs/` directory. **Translate front matter** translates the entire metadata block, not just specific fields; review `slug`, `permalink`, dates and other metadata before publishing. Place exported files in the locale directories required by your documentation framework.
 
-**How do I keep product and API names consistent?** Add a glossary. It is enforced in-prompt on every LLM engine and re-checked against the output, so the same term renders identically across every file in the batch.
+**How do I keep product and API names consistent?** Add a glossary. Supported LLM engines use glossary prompts and output checks to improve consistency; review results before publication.
 
-**Is it private?** Yes. Reading, parsing, and translation all run client-side. API keys are stored only in local browser storage, and LLM requests go directly from your browser to your configured endpoint. The translation cache lives in your browser's IndexedDB.
+**Is it private?** File parsing, output, settings and cache are handled in your browser. The translation request sends text and required credentials to the selected service; the built-in or custom relay also receives them when enabled. Translation cache uses IndexedDB.
 
 See the [full FAQ in the docs](https://docs.newzone.top/en/guide/translation/md-translator/) for more.
 
 ## Command Line
 
-`yarn cli` translates files headlessly over the **same** engine as the web app — same parsers, same retry and rate-limit handling, same cache keys. Configure the service once in the browser, hit **Export settings**, and hand the JSON to the CLI; nothing has to be re-entered.
+`yarn cli` translates files headlessly over the **same** engine as the web app — same parsers, same retry and rate-limit handling, same cache keys. Configure the service once in the browser, choose **Back up with credentials**, and hand the JSON to the CLI; nothing has to be re-entered.
 
 ```bash
 yarn install   # once
 
-# A whole docs directory into Chinese on the free GTX API — no key, no config.
+# Two Markdown files into Chinese on the free GTX API — no key, no config.
 yarn cli -i docs/guide.md -i docs/api.md -t zh
 
 # Two targets in one pass, using your exported keys/prompts/glossary.
@@ -158,7 +162,7 @@ Output lands beside the input (or in `-o <dir>`) as `guide.zh.md`.
 
 Markdown is not the only input: the same command handles subtitles (`.srt`, `.ass`, `.ssa`, `.vtt`, `.lrc`, `.sbv` — timecodes stripped locally) and JSON locale files (`.json` — keys untouched, values translated). `yarn cli --list-formats` prints the mapping, `yarn cli --help` the full option list.
 
-Runs are resumable: every translated line is cached, so re-running after a `Ctrl-C`, a rate-limit wall, or a handful of failed lines only pays for what is still missing.
+Runs are resumable: every translated line is cached, so re-running after a `Ctrl-C`, a rate-limit wall, or a handful of failed lines can reuse saved translations for matching cache keys.
 
 Exit codes: `0` everything translated · `1` finished but some lines soft-failed (kept as source text in the output) or a file failed · `2` bad invocation · `130` cancelled.
 
