@@ -7,6 +7,7 @@
    AccentSync 在运行时从 antd 渲染出的 colorPrimary 写回。
    ───────────────────────────────────────────────────────────── */
 :root {
+  color-scheme: light dark;
   --bg-canvas: #f6f7f9;
   --bg-surface: #ffffff;
   --bg-elevated: #ffffff;
@@ -17,6 +18,9 @@
   --text-tertiary: #5c6470;
   --border-subtle: rgba(17, 24, 39, 0.08);
   --border-default: rgba(17, 24, 39, 0.16);
+  --scrollbar-thumb-default: #7a8391;
+  --scrollbar-thumb: var(--scrollbar-thumb-default);
+  --scrollbar-track: transparent;
   --accent: #2563eb;
   --accent-text: #1d4ed8;
   --accent-soft: rgba(37, 99, 235, 0.08);
@@ -28,6 +32,8 @@
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
+  accent-color: var(--accent);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -43,6 +49,7 @@
     --text-tertiary: #8590a3;
     --border-subtle: rgba(240, 243, 248, 0.08);
     --border-default: rgba(240, 243, 248, 0.16);
+    --scrollbar-thumb-default: #6b7588;
     --accent: #6b9eff;
     --accent-text: #6b9eff;
     --accent-soft: rgba(107, 158, 255, 0.12);
@@ -65,6 +72,7 @@ html.dark {
   --text-tertiary: #8590a3;
   --border-subtle: rgba(240, 243, 248, 0.08);
   --border-default: rgba(240, 243, 248, 0.16);
+  --scrollbar-thumb-default: #6b7588;
   --accent: #6b9eff;
   --accent-text: #6b9eff;
   --accent-soft: rgba(107, 158, 255, 0.12);
@@ -76,6 +84,13 @@ html.dark {
 
 html.light {
   color-scheme: light;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --scrollbar-thumb: var(--text-primary);
+    --scrollbar-track: var(--bg-canvas);
+  }
 }
 
 /* 暗色模式下仅对实心主按钮与选中态 CheckableTag 固定深钴蓝底（配合白字 5.17:1），
@@ -131,6 +146,15 @@ body {
 /* ─────────────────────────────────────────────────────────────
    Typography utilities
    ───────────────────────────────────────────────────────────── */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  text-wrap: balance;
+}
+
 .font-display {
   font-family: var(--font-sans), "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   letter-spacing: -0.02em;
@@ -152,6 +176,30 @@ body {
   max-width: 1280px;
   margin-inline: auto;
   padding-inline: clamp(16px, 4vw, 24px);
+}
+
+.tool-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  font-size: 19px;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+[data-category="textParser"].tool-icon {
+  color: light-dark(#04765f, #61e1c1);
+  background: rgb(16 185 145 / 13%);
+}
+[data-category="jsonParser"].tool-icon {
+  color: light-dark(#7141c4, #c2a2ff);
+  background: rgb(146 91 255 / 13%);
+}
+[data-category="dataParser"].tool-icon {
+  color: light-dark(#9c5505, #ffbf62);
+  background: rgb(245 158 11 / 14%);
 }
 
 .site-main {
@@ -292,7 +340,15 @@ body {
   .ant-flex.site-header-inner {
     padding-inline: 10px;
   }
-  .nav-brand-mark:not(:only-child) {
+}
+
+@media (max-width: 405px) {
+  .nav-brand {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+  .nav-brand-name {
     display: none;
   }
 }
@@ -356,6 +412,13 @@ body {
   outline-offset: 2px;
 }
 
+/* 禁用态主导出按钮退为无框浅灰文字，避免在空态结果栏里突兀地画一个灰框。 */
+.ant-btn.ant-btn-variant-solid.result-export-btn:disabled {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
 /* Skip-to-content link */
 .skip-link {
   position: absolute;
@@ -390,21 +453,23 @@ html.dark .skip-link {
   transform: translateY(-1px);
 }
 
-/* Sleek scrollbars */
-@media (pointer: fine) {
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: var(--border-default);
-    border-radius: 999px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--text-tertiary);
+/* Legacy scrollbar fallback for browsers without standard scrollbar-color */
+@supports not (scrollbar-color: auto) {
+  @media (pointer: fine) {
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-secondary);
+    }
   }
 }
 
