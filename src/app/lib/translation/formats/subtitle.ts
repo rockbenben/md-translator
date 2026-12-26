@@ -541,6 +541,61 @@ const convertTimeToAss = (time: string): string => {
 const STYLE_TRANSLATION = "Default" as const;
 const STYLE_ORIGINAL = "Secondary" as const;
 
+// SRT/VTT 的字体颜色名(取字幕里实际会出现的几个,值同 CSS)。
+const FONT_COLOR_NAMES: Record<string, string> = {
+  white: "ffffff",
+  black: "000000",
+  red: "ff0000",
+  green: "008000",
+  lime: "00ff00",
+  blue: "0000ff",
+  yellow: "ffff00",
+  cyan: "00ffff",
+  aqua: "00ffff",
+  magenta: "ff00ff",
+  fuchsia: "ff00ff",
+  orange: "ffa500",
+  gray: "808080",
+  grey: "808080",
+};
+// 按正文顺序读取 ASS 覆盖块、SRT 字体标签及带 VTT 类名的样式标签。
+const INLINE_STYLE_TAG = /\{[^{}]*\}|<(\/?)(?:([ibus])(?:\.[^\s>]+)?[ \t]*|font(?=[ \t>])([^>]*))>/gi;
+const FONT_COLOR_ATTR = /(?:^|\s)color\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i;
+
+const parseFontAssColor = (attrs: string): string | null => {
+  const match = FONT_COLOR_ATTR.exec(attrs);
+  const token = (match?.[1] ?? match?.[2] ?? match?.[3] ?? "").trim().replace(/^#/, "").toLowerCase();
+  if (!token) return null;
+  let rgb = Object.hasOwn(FONT_COLOR_NAMES, token) ? FONT_COLOR_NAMES[token] : token;
+  if (/^[\da-f]{3}$/.test(rgb)) rgb = `${rgb[0]}${rgb[0]}${rgb[1]}${rgb[1]}${rgb[2]}${rgb[2]}`;
+  const [, r, g, b] = rgb.match(/^([\da-f]{2})([\da-f]{2})([\da-f]{2})$/) ?? [];
+  return r ? `&H${b}${g}${r}&` : null;
+};
+
+const inlineStylesToAss = (text: string): string => {
+  if (!text.includes("<")) return text;
+  const depth: Record<string, number> = { i: 0, b: 0, u: 0, s: 0 };
+  const colors: string[] = [];
+
+  return text.replace(INLINE_STYLE_TAG, (tag: string, slash: string, name: string | undefined, attrs = "") => {
+    // 原有 ASS 块直接保留，只转换 SRT/VTT 的标签。
+    if (tag[0] === "{") return tag;
+    if (name) {
+      const key = name.toLowerCase();
+      if (!slash) return ++depth[key] === 1 ? `{\\${key}1}` : "";
+      if (depth[key] > 0) depth[key]--;
+      return depth[key] === 0 ? `{\\${key}0}` : "";
+    }
+
+    // 无色 <font> 继承外层颜色，关闭时恢复上一层。
+    const previous = colors.at(-1) ?? "";
+    if (slash) colors.pop();
+    else colors.push(parseFontAssColor(attrs) ?? previous);
+    const current = colors.at(-1) ?? "";
+    return current === previous ? "" : `{\\c${current}}`;
+  });
+};
+
 /**
  * 构建 ASS 双语字幕的 [Events] body(Dialogue 行列表,不含 assHeader)。
  * 用于 SRT/VTT 源 + 双语 + format=ass 场景。
@@ -618,6 +673,9 @@ export const buildAssBilingualBody = (
         translation = edit.replace(/\n/g, "\\N");
         originalOnly = !translation.trim();
       }
+      // 先转标签再包折:覆盖标签按零宽计,字面 <i> 会被算进行宽。
+      translation = inlineStylesToAss(translation);
+      original = inlineStylesToAss(original);
       // 宽度自适应换行在最终成文上做:译文/原文按各自字号(29 vs 38 字容量)独立包折。
       const transText = wrapText ? wrapText(translation, "translation") : translation;
       const origText = wrapText ? wrapText(original, "original") : original;
