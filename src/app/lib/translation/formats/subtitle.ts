@@ -1,3 +1,4 @@
+import { decodeHTMLStrict } from "entities/decode";
 import { collectEmptiedSlots, transformSkippingSoftFilled } from "../softFill";
 import { applyRemoveCharsToLines, splitBySpaces } from "@/app/utils/textUtils";
 
@@ -700,6 +701,47 @@ const stripVttInline = (s: string, preserveVoice = false): string => {
   return preserveVoice ? text : text.replace(VTT_VOICE_TAG, "");
 };
 
+// WebVTT cue text supports HTML named and numeric references. Decode only
+// when leaving VTT, after stripping VTT tags / converting real inline styles.
+// Keep malformed references and do not recursively decode e.g. &amp;lt;.
+const VTT_CHARACTER_REFERENCE = /&(?:#[xX][0-9a-fA-F]+|#\d+|[A-Za-z][A-Za-z0-9]*);/g;
+const VTT_EXPORT_SYNTAX = {
+  srt: /<\/?[A-Za-z][^<>\r\n]*>|\{[^{}\r\n]*\}|\\[Nnh]/g,
+  ass: /\{[^{}\r\n]*\}|\\[Nnh]/g,
+};
+
+const decodeVttForExport = (text: string, format: "srt" | "ass"): string => {
+  if (!text.includes("&")) return text;
+  // Track just the references that could introduce target-format syntax.
+  // Literal tag-like text has no portable escape in SRT; retain its original
+  // reference spelling rather than silently applying a style. Likewise avoid
+  // creating ASS override blocks/line breaks by decoding literal text.
+  const syntaxReferences = new Map<number, string>();
+  let delta = 0;
+  const decoded = text.replace(VTT_CHARACTER_REFERENCE, (reference, offset: number) => {
+    // Encoded CR/LF must not create physical subtitle records or blank cues.
+    const value = decodeHTMLStrict(reference).replace(/[\r\n]/g, " ");
+    if (/^[<>{}\\]$/.test(value)) syntaxReferences.set(offset + delta, reference);
+    delta += value.length - reference.length;
+    return value;
+  });
+  if (syntaxReferences.size === 0) return decoded;
+  const retained = new Map<number, string>();
+  for (const match of decoded.matchAll(VTT_EXPORT_SYNTAX[format])) {
+    for (let i = match.index; i < match.index + match[0].length; i++) {
+      const reference = syntaxReferences.get(i);
+      if (reference !== undefined) retained.set(i, reference);
+    }
+  }
+  const parts: string[] = [];
+  let cursor = 0;
+  for (const [index, reference] of retained) {
+    parts.push(decoded.slice(cursor, index), reference);
+    cursor = index + 1;
+  }
+  return parts.join("") + decoded.slice(cursor);
+};
+
 // 与 ASS 转换共用 TIME_REGEX，接受解析器已识别的点号和逗号时间码。
 const vttTimeToSrtTime = (time: string): string => {
   const m = time.match(TIME_REGEX);
@@ -767,7 +809,7 @@ export const buildVttBilingualSrt = (lines: string[], contentIndices: number[], 
     const trans = fillEmptyTranslations(group.trans.map((line) => stripVttInline(line)), origs, group.emptiedFlags);
     const edit = reviewed?.get(timeIdx);
     const body = joinBilingualHalves(origs.join("\n"), edit ?? trans.join("\n"), isOriginalFirst, "\n", edit === undefined ? group.originalOnly : !edit.trim());
-    cues.push(`${seq}\n${normalizeVttTimeLine(lines[timeIdx].trim())}\n${body}`);
+    cues.push(`${seq}\n${normalizeVttTimeLine(lines[timeIdx].trim())}\n${decodeVttForExport(body, "srt")}`);
   }
   // 与 vttToSrt 收尾一致:合并 3+ 连续空行(空译文留下的尾随空行 + cue 间空行)
   return cues.join("\n\n").replace(/^\n+/, "").replace(/\n{3,}/g, "\n\n");
@@ -1589,8 +1631,11 @@ export const assembleSubtitleOutput = (input: {
     return buildNativeAssRebuild(lines, contentIndices, translatedLines, verbatimIndices, assStyle, sourceLanguage, exportLang, isOriginalFirst, contentLines, softFilled, emptied, assAutoWrap);
   }
   if (isBilingual && bilingualFormat === "ass" && (fileType === "srt" || fileType === "vtt")) {
-    const wrapText = assAutoWrap
-      ? (text: string, role: "translation" | "original") => wrapAssDialogueText(text, assStyle[role].fontSize)
+    const wrapText = fileType === "vtt" || assAutoWrap
+      ? (text: string, role: "translation" | "original") => {
+          const decoded = fileType === "vtt" ? decodeVttForExport(text, "ass") : text;
+          return assAutoWrap ? wrapAssDialogueText(decoded, assStyle[role].fontSize) : decoded;
+        }
       : undefined;
     // 同时导出原生 VTT 时，contentLines 仍保有说话人标注。
     const originals = fileType === "vtt" ? contentLines.map((line) => stripVttInline(line)) : contentLines;
