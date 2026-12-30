@@ -749,107 +749,112 @@ const MDTranslator = () => {
               <h2 className="translation-panel-title">
                 <FileMarkdownOutlined aria-hidden />
                 <span>{optionsTitle}</span>
-                {contextAwareActive && (
-                  <span className={styles.modeBadge}>{tMarkdown("rawTranslationMode")}</span>
-                )}
               </h2>
             }>
             <div className={styles.optionSection}>
+              <Segmented
+                block
+                size="small"
+                disabled={isTranslating}
+                value={effectiveRawMode ? "raw" : "structured"}
+                onChange={(value) => {
+                  if (value === "raw") {
+                    setRawMode(true);
+                  } else {
+                    setRawMode(false);
+                    if (contextAwareActive) setContextAware(false);
+                  }
+                }}
+                options={[
+                  { label: tMarkdown("preserveFormatMode"), value: "structured" },
+                  {
+                    label: (
+                      <Tooltip title={tMarkdown("rawTranslationModeTooltip")}>
+                        <span>{tMarkdown("rawTranslationMode")}</span>
+                      </Tooltip>
+                    ),
+                    value: "raw",
+                  },
+                ]}
+              />
+
               {contextAwareActive ? (
                 <div className={styles.modeNotice}>
                   <InfoCircleOutlined aria-hidden style={{ marginTop: 2, flexShrink: 0 }} />
-                  <span>{tMarkdown("contextAwareRawNote")}</span>
+                  <span>
+                    {tMarkdown("contextAwareRawNote", {
+                      contextAware: tTranslation("contextAwareTranslation"),
+                      preserveMode: tMarkdown("preserveFormatMode"),
+                    })}
+                  </span>
+                </div>
+              ) : rawMode ? (
+                <div className={styles.modeNotice}>
+                  <ThunderboltOutlined aria-hidden style={{ marginTop: 2, flexShrink: 0 }} />
+                  <span>{tMarkdown("rawTranslationModeTooltip")}</span>
                 </div>
               ) : (
                 <>
-                  <Segmented
-                    block
-                    size="small"
-                    disabled={isTranslating}
-                    value={rawMode ? "raw" : "structured"}
-                    onChange={(value) => setRawMode(value === "raw")}
-                    options={[
-                      { label: tMarkdown("preserveFormatMode"), value: "structured" },
-                      {
-                        label: (
-                          <Tooltip title={tMarkdown("rawTranslationModeTooltip")}>
-                            <span>{tMarkdown("rawTranslationMode")}</span>
-                          </Tooltip>
-                        ),
-                        value: "raw",
-                      },
-                    ]}
-                  />
+                  <div className={styles.toggleGrid}>
+                    <label
+                      className={`${styles.toggleTile} ${mdOptions.translateFrontmatter ? styles.toggleTileChecked : ""} ${isTranslating ? styles.toggleTileDisabled : ""}`}>
+                      <Tooltip title={tMarkdown("tFrontmatterTooltip")}>
+                        <span className={styles.toggleLabel}>{tMarkdown("tFrontmatter")}</span>
+                      </Tooltip>
+                      <Switch
+                        disabled={isTranslating}
+                        size="small"
+                        checked={mdOptions.translateFrontmatter}
+                        onChange={(checked) => setMdOptions((prev) => ({ ...prev, translateFrontmatter: checked }))}
+                        aria-label={tMarkdown("tFrontmatter")}
+                      />
+                    </label>
 
-                  {rawMode ? (
-                    <div className={styles.modeNotice}>
-                      <ThunderboltOutlined aria-hidden style={{ marginTop: 2, flexShrink: 0 }} />
-                      <span>{tMarkdown("rawTranslationModeTooltip")}</span>
-                    </div>
-                  ) : (
-                    <>
-                      <div className={styles.toggleGrid}>
-                        <label
-                          className={`${styles.toggleTile} ${mdOptions.translateFrontmatter ? styles.toggleTileChecked : ""} ${isTranslating ? styles.toggleTileDisabled : ""}`}>
-                          <Tooltip title={tMarkdown("tFrontmatterTooltip")}>
-                            <span className={styles.toggleLabel}>{tMarkdown("tFrontmatter")}</span>
-                          </Tooltip>
-                          <Switch
-                            disabled={isTranslating}
-                            size="small"
-                            checked={mdOptions.translateFrontmatter}
-                            onChange={(checked) => setMdOptions((prev) => ({ ...prev, translateFrontmatter: checked }))}
-                            aria-label={tMarkdown("tFrontmatter")}
-                          />
-                        </label>
+                    <label
+                      className={`${styles.toggleTile} ${mdOptions.translateMultilineCode ? styles.toggleTileChecked : ""} ${isTranslating ? styles.toggleTileDisabled : ""}`}>
+                      <Tooltip title={tMarkdown("tCodeBlocksTooltip")}>
+                        <span className={styles.toggleLabel}>{tMarkdown("tCodeBlocks")}</span>
+                      </Tooltip>
+                      <Switch
+                        disabled={isTranslating}
+                        size="small"
+                        checked={mdOptions.translateMultilineCode}
+                        onChange={(checked) => setMdOptions((prev) => ({ ...prev, translateMultilineCode: checked }))}
+                        aria-label={tMarkdown("tCodeBlocks")}
+                      />
+                    </label>
 
-                        <label
-                          className={`${styles.toggleTile} ${mdOptions.translateMultilineCode ? styles.toggleTileChecked : ""} ${isTranslating ? styles.toggleTileDisabled : ""}`}>
-                          <Tooltip title={tMarkdown("tCodeBlocksTooltip")}>
-                            <span className={styles.toggleLabel}>{tMarkdown("tCodeBlocks")}</span>
-                          </Tooltip>
-                          <Switch
-                            disabled={isTranslating}
-                            size="small"
-                            checked={mdOptions.translateMultilineCode}
-                            onChange={(checked) => setMdOptions((prev) => ({ ...prev, translateMultilineCode: checked }))}
-                            aria-label={tMarkdown("tCodeBlocks")}
-                          />
-                        </label>
+                    <label
+                      className={`${styles.toggleTile} ${mdOptions.translateLatex ? styles.toggleTileChecked : ""} ${isTranslating ? styles.toggleTileDisabled : ""}`}>
+                      <Tooltip title={tMarkdown("tLatexTooltip")}>
+                        <span className={styles.toggleLabel}>{tMarkdown("tLatex")}</span>
+                      </Tooltip>
+                      <Switch
+                        disabled={isTranslating}
+                        size="small"
+                        checked={mdOptions.translateLatex}
+                        onChange={(checked) => setMdOptions((prev) => ({ ...prev, translateLatex: checked }))}
+                        aria-label={tMarkdown("tLatex")}
+                      />
+                    </label>
 
-                        <label
-                          className={`${styles.toggleTile} ${mdOptions.translateLatex ? styles.toggleTileChecked : ""} ${isTranslating ? styles.toggleTileDisabled : ""}`}>
-                          <Tooltip title={tMarkdown("tLatexTooltip")}>
-                            <span className={styles.toggleLabel}>{tMarkdown("tLatex")}</span>
-                          </Tooltip>
-                          <Switch
-                            disabled={isTranslating}
-                            size="small"
-                            checked={mdOptions.translateLatex}
-                            onChange={(checked) => setMdOptions((prev) => ({ ...prev, translateLatex: checked }))}
-                            aria-label={tMarkdown("tLatex")}
-                          />
-                        </label>
+                    <label
+                      className={`${styles.toggleTile} ${mdOptions.translateLinkText ? styles.toggleTileChecked : ""} ${isTranslating ? styles.toggleTileDisabled : ""}`}>
+                      <span className={styles.toggleLabel}>{tMarkdown("tLinkText")}</span>
+                      <Switch
+                        disabled={isTranslating}
+                        size="small"
+                        checked={mdOptions.translateLinkText}
+                        onChange={(checked) => setMdOptions((prev) => ({ ...prev, translateLinkText: checked }))}
+                        aria-label={tMarkdown("tLinkText")}
+                      />
+                    </label>
+                  </div>
 
-                        <label
-                          className={`${styles.toggleTile} ${mdOptions.translateLinkText ? styles.toggleTileChecked : ""} ${isTranslating ? styles.toggleTileDisabled : ""}`}>
-                          <span className={styles.toggleLabel}>{tMarkdown("tLinkText")}</span>
-                          <Switch
-                            disabled={isTranslating}
-                            size="small"
-                            checked={mdOptions.translateLinkText}
-                            onChange={(checked) => setMdOptions((prev) => ({ ...prev, translateLinkText: checked }))}
-                            aria-label={tMarkdown("tLinkText")}
-                          />
-                        </label>
-                      </div>
-
-                      <div className={styles.autoProtectedNote}>
-                        <SafetyCertificateOutlined aria-hidden style={{ marginTop: 2, flexShrink: 0, color: token.colorTextTertiary }} />
-                        <span>{tMarkdown("autoProtectedNote")}</span>
-                      </div>
-                    </>
-                  )}
+                  <div className={styles.autoProtectedNote}>
+                    <SafetyCertificateOutlined aria-hidden style={{ marginTop: 2, flexShrink: 0, color: token.colorTextTertiary }} />
+                    <span>{tMarkdown("autoProtectedNote")}</span>
+                  </div>
                 </>
               )}
 

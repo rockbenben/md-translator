@@ -335,7 +335,7 @@
     "tLatex": "LaTeX képletek fordítása",
     "rawTranslationModeTooltip": "A Markdown formázás elemzése kimarad; az eredménynek nem kell szigorúan megőriznie az eredeti tördelést",
     "rawTranslationMode": "Formázás figyelmen kívül hagyása",
-    "contextAwareRawNote": "Bekapcsolva a fordítás egyszerű szöveg módban fut, a Markdown formázás figyelmen kívül marad.",
+    "contextAwareRawNote": "A(z) „{contextAware}” be van kapcsolva, ezért a fordítás egyszerű szöveg módban fut, a Markdown-formázás pedig figyelmen kívül marad. A(z) „{preserveMode}” módra váltás automatikusan kikapcsolja.",
     "tLinkText": "Hivatkozások szövegének fordítása",
     "textWithPlaceholders": "Eredeti szöveg (helyőrzőkkel)",
     "preserveFormatMode": "Markdown formátum megőrzése",

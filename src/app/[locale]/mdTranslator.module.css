@@ -119,19 +119,6 @@
   gap: 12px;
 }
 
-.modeBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 1px 7px;
-  border-radius: var(--radius-xs);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-border);
-  color: var(--accent-text);
-  font-size: 11.5px;
-  font-weight: 500;
-}
-
 .modeNotice {
   display: flex;
   align-items: flex-start;

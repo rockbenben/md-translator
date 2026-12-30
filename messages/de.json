@@ -335,7 +335,7 @@
     "tLatex": "LaTeX-Formeln übersetzen",
     "rawTranslationModeTooltip": "Markdown-Parsing überspringen; Ausgabe muss nicht streng der Originalformatierung entsprechen",
     "rawTranslationMode": "Formatierung ignorieren",
-    "contextAwareRawNote": "Wenn aktiviert, läuft die Übersetzung im Nur-Text-Modus und die Markdown-Formatierung wird ignoriert.",
+    "contextAwareRawNote": "„{contextAware}“ ist aktiviert, daher läuft die Übersetzung im Nur-Text-Modus und die Markdown-Formatierung wird ignoriert. Ein Wechsel zu „{preserveMode}“ schaltet sie automatisch aus.",
     "tLinkText": "Text in Links übersetzen",
     "textWithPlaceholders": "Originaltext (mit Platzhaltern)",
     "preserveFormatMode": "Markdown beibehalten",

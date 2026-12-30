@@ -335,7 +335,7 @@
     "tLatex": "LaTeX formüllerini çevir",
     "rawTranslationModeTooltip": "Markdown ayrıştırmasını atla; çıktının orijinal biçimlendirmeyi kesinlikle koruması gerekmez",
     "rawTranslationMode": "Biçimlendirmeyi Yoksay",
-    "contextAwareRawNote": "Etkinleştirildiğinde, çeviri düz metin modunda çalışır ve Markdown biçimlendirmesi yok sayılır.",
+    "contextAwareRawNote": "“{contextAware}” açık olduğu için çeviri düz metin modunda çalışır ve Markdown biçimlendirmesi yok sayılır. “{preserveMode}” seçeneğine geçmek bunu otomatik olarak kapatır.",
     "tLinkText": "Bağlantılardaki Metni Çevir",
     "textWithPlaceholders": "Orijinal Metin (yer tutucularla)",
     "preserveFormatMode": "Markdown biçimini koru",

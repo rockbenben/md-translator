@@ -335,7 +335,7 @@
     "tLatex": "ترجمة صيغ LaTeX",
     "rawTranslationModeTooltip": "تخطي تحليل Markdown؛ لا يحتاج الإخراج للحفاظ على التنسيق الأصلي بدقة",
     "rawTranslationMode": "تجاهل التنسيق",
-    "contextAwareRawNote": "عند التفعيل، تعمل الترجمة في وضع النص العادي ويتم تجاهل تنسيق Markdown.",
+    "contextAwareRawNote": "ميزة «{contextAware}» مفعّلة، لذا تعمل الترجمة في وضع النص العادي ويتم تجاهل تنسيق Markdown. سيؤدي التبديل إلى «{preserveMode}» إلى إيقافها تلقائياً.",
     "tLinkText": "ترجمة النص في الروابط",
     "textWithPlaceholders": "النص الأصلي (مع العناصر النائبة)",
     "preserveFormatMode": "الحفاظ على تنسيق Markdown",

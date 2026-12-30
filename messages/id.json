@@ -335,7 +335,7 @@
     "tLatex": "Terjemahkan rumus LaTeX",
     "rawTranslationModeTooltip": "Lewati parsing Markdown; output tidak perlu mempertahankan format asli secara ketat",
     "rawTranslationMode": "Abaikan Format",
-    "contextAwareRawNote": "Saat diaktifkan, terjemahan berjalan dalam mode teks biasa dan pemformatan Markdown diabaikan.",
+    "contextAwareRawNote": "“{contextAware}” aktif, sehingga terjemahan berjalan dalam mode teks biasa dan pemformatan Markdown diabaikan. Beralih ke “{preserveMode}” akan mematikannya secara otomatis.",
     "tLinkText": "Terjemahkan Teks di Tautan",
     "textWithPlaceholders": "Teks Asli (dengan placeholder)",
     "preserveFormatMode": "Pertahankan format Markdown",

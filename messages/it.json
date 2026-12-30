@@ -335,7 +335,7 @@
     "tLatex": "Traduci formule LaTeX",
     "rawTranslationModeTooltip": "Salta l'analisi Markdown; l'output non deve preservare rigorosamente la formattazione originale",
     "rawTranslationMode": "Ignora Formattazione",
-    "contextAwareRawNote": "Quando abilitato, la traduzione viene eseguita in modalità testo semplice e la formattazione Markdown viene ignorata.",
+    "contextAwareRawNote": "«{contextAware}» è attiva, quindi la traduzione viene eseguita in modalità testo semplice e la formattazione Markdown viene ignorata. Passando a «{preserveMode}» verrà disattivata automaticamente.",
     "tLinkText": "Traduci testo nei link",
     "textWithPlaceholders": "Testo Originale (con segnaposto)",
     "preserveFormatMode": "Mantieni Markdown",

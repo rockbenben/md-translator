@@ -335,7 +335,7 @@
     "tLatex": "แปลสูตร LaTeX",
     "rawTranslationModeTooltip": "ข้ามการวิเคราะห์ Markdown; เอาต์พุตไม่ต้องรักษารูปแบบอย่างเข้มงวด",
     "rawTranslationMode": "ข้ามการจัดรูปแบบ",
-    "contextAwareRawNote": "เมื่อเปิดใช้งาน การแปลจะทำงานในโหมดข้อความธรรมดาและจะละเว้นการจัดรูปแบบ Markdown",
+    "contextAwareRawNote": "เปิดใช้งาน “{contextAware}” อยู่ การแปลจึงทำงานในโหมดข้อความธรรมดาและจะละเว้นการจัดรูปแบบ Markdown การสลับไปที่ “{preserveMode}” จะปิดสวิตช์นี้โดยอัตโนมัติ",
     "tLinkText": "แปลข้อความในลิงก์",
     "textWithPlaceholders": "ข้อความต้นฉบับ (พร้อม placeholder)",
     "preserveFormatMode": "คงรูปแบบ Markdown",

@@ -335,7 +335,7 @@
     "tLatex": "Translate LaTeX formulas",
     "rawTranslationModeTooltip": "Skip Markdown parsing; output doesn't need to strictly preserve original formatting",
     "rawTranslationMode": "Ignore formatting",
-    "contextAwareRawNote": "When enabled, translation runs in plain-text mode and Markdown formatting is ignored.",
+    "contextAwareRawNote": "“{contextAware}” is enabled, so translation runs in plain-text mode and Markdown formatting is ignored. Switching to “{preserveMode}” will turn it off.",
     "tLinkText": "Translate text in links",
     "textWithPlaceholders": "Original text (with placeholders)",
     "preserveFormatMode": "Preserve Markdown",

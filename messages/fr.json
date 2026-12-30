@@ -335,7 +335,7 @@
     "tLatex": "Traduire formules LaTeX",
     "rawTranslationModeTooltip": "Ignorer l'analyse Markdown ; la sortie n'a pas besoin de préserver strictement le formatage original",
     "rawTranslationMode": "Ignorer le formatage",
-    "contextAwareRawNote": "Lorsqu'elle est activée, la traduction s'exécute en mode texte brut et la mise en forme Markdown est ignorée.",
+    "contextAwareRawNote": "« {contextAware} » est activée, la traduction s’exécute donc en mode texte brut et la mise en forme Markdown est ignorée. Passer à « {preserveMode} » la désactivera automatiquement.",
     "tLinkText": "Traduire le texte des liens",
     "textWithPlaceholders": "Texte original (avec espaces réservés)",
     "preserveFormatMode": "Préserver le Markdown",
